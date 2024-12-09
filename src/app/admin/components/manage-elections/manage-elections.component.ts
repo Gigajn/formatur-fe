@@ -107,6 +107,7 @@ export class ManageElectionsComponent implements OnInit {
       mission: [''],
       imageUrl: [''],
       additionalInfo: this.fb.array([]),
+      voters: this.fb.array([]),
     });
   }
 
@@ -466,14 +467,16 @@ export class ManageElectionsComponent implements OnInit {
       console.log('Old Candidate:', this.candidates);
 
       // Check if candidates array has non-FormGroup objects, convert them to FormGroup
-      this.candidates = this.candidates.map((candidate) => {
-        return candidate instanceof FormGroup
-          ? candidate
-          : this.fb.group(candidate);
-      });
+      // this.candidates = this.candidates.map((candidate) => {
+      //   return candidate instanceof FormGroup
+      //     ? candidate
+      //     : this.fb.group(candidate);
+      // });
+
+
 
       // Menambahkan kandidat baru ke electionForm
-      const candidateGroup = this.fb.group(newCandidate); // Membuat FormGroup dari candidateForm
+      const candidateGroup = newCandidate; // Membuat FormGroup dari candidateForm
       this.candidates.push(candidateGroup);
 
       // Menampilkan nilai dari semua kandidat
@@ -485,7 +488,7 @@ export class ManageElectionsComponent implements OnInit {
       this.isSubmitting = true;
       const formData = {
         ...this.electionForm.value,
-        candidates: this.candidates.map((candidate) => candidate.value), // Hanya nilai yang dikirim
+        candidates: this.candidates, // Hanya nilai yang dikirim
       };
 
       this.electionService
@@ -556,9 +559,13 @@ export class ManageElectionsComponent implements OnInit {
   saveDraft(): void {
     if (this.electionForm.valid) {
       console.log('bisa');
+      console.log("current candidate", this.currentCandidates);
+
 
       const draftData = {
         ...this.electionForm.value,
+        candidates: this.currentCandidates,
+
       };
       console.log(draftData);
 
