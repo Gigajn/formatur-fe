@@ -1,0 +1,165 @@
+<div
+  [class.dark]="isDarkMode"
+  class="min-h-screen flex flex-col px-4 py-8 transition-colors duration-300"
+  [ngClass]="{
+    'bg-gray-100 text-gray-800': !isDarkMode,
+    'bg-gray-900 text-gray-200': isDarkMode
+  }"
+>
+  <!-- Fixed Header-->
+  <header
+    class="fixed top-0 left-0 right-0 z-50 px-4 py-4 shadow-lg"
+    [ngClass]="{
+      'bg-white': !isDarkMode,
+      'bg-gray-800': isDarkMode
+    }"
+  >
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-4">
+        <h1 class="text-xl font-semibold">{{ name }}</h1>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button
+        (click)="toggleTheme()"
+        class="p-2 rounded-full focus:outline-none"
+        [ngClass]="{
+          'hover:bg-gray-200': !isDarkMode,
+          'hover:bg-gray-700': isDarkMode
+        }"
+      >
+        <svg
+          *ngIf="!isDarkMode"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+          />
+        </svg>
+        <svg
+          *ngIf="isDarkMode"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Action Button -->
+  <div
+    class="max-w-7xl pt-20 mx-auto w-full mb-8 flex justify-center items-center"
+  >
+    <button
+      (click)="navigateToEventInput()"
+      class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-lg transition-colors duration-300"
+    >
+      Input Acara
+    </button>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="max-w-7xl mx-auto w-full mb-8">
+    <input
+      type="text"
+      placeholder="Search acara..."
+      class="w-full p-3 rounded-lg shadow-sm transition-colors duration-300 focus:outline-none focus:ring-2"
+      [ngClass]="{
+        'bg-white border-gray-300 focus:ring-blue-300': !isDarkMode,
+        'bg-gray-800 border-gray-700 focus:ring-blue-500': isDarkMode
+      }"
+    />
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="flex justify-center items-center py-12">
+    <div class="flex items-center space-x-3">
+      <svg class="animate-spin h-8 w-8" viewBox="0 0 24 24">
+        <circle
+          class="opacity-25"
+          cx="12"
+          cy="12"
+          r="10"
+          stroke="currentColor"
+          stroke-width="4"
+        ></circle>
+        <path
+          class="opacity-75"
+          fill="currentColor"
+          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+        ></path>
+      </svg>
+      <span class="text-lg">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div
+    *ngIf="errorMessage"
+    class="max-w-7xl mx-auto w-full p-4 rounded-lg text-center mb-8 transition-colors duration-300"
+    [ngClass]="{
+      'bg-red-100 text-red-600': !isDarkMode,
+      'bg-red-900/50 text-red-400': isDarkMode
+    }"
+  >
+    {{ errorMessage }}
+  </div>
+
+  <!-- Content Grid -->
+  <div
+    *ngIf="!isLoading && !errorMessage"
+    class="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
+  >
+    <div
+      *ngFor="let election of elections"
+      class="rounded-lg shadow-lg overflow-hidden"
+      [ngClass]="{
+        'bg-white': !isDarkMode,
+        'bg-gray-800': isDarkMode
+      }"
+    >
+      <div class="p-6">
+        <h2 class="text-lg font-semibold mb-4">{{ election.name }}</h2>
+        <div class="flex items-center justify-between">
+          <span
+            class="text-sm"
+            [ngClass]="{
+              'text-gray-600': !isDarkMode,
+              'text-gray-400': isDarkMode
+            }"
+          >
+            {{ election.status }}
+          </span>
+          <button
+            (click)="navigateToDetail(election._id)"
+            class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg"
+          >
+            Detail
+          </button>
+          <button
+            (click)="deleteElection(election._id)"
+            class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

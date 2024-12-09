@@ -1,0 +1,166 @@
+<div
+  [class.dark]="isDarkMode"
+  class="min-h-screen flex flex-col px-4 py-8 transition-colors duration-300"
+  [ngClass]="{
+    'bg-gray-100 text-gray-800': !isDarkMode,
+    'bg-gray-900 text-gray-200': isDarkMode
+  }"
+>
+  <!-- Fixed Header -->
+  <header
+    class="fixed top-0 left-0 right-0 z-50 px-4 py-4 shadow-lg"
+    [ngClass]="{
+      'bg-white': !isDarkMode,
+      'bg-gray-800': isDarkMode
+    }"
+  >
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="flex items-center space-x-4">
+        <button
+          (click)="goBack()"
+          class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
+            />
+          </svg>
+        </button>
+        <h1 class="text-xl font-semibold"></h1>
+      </div>
+
+      <!-- Theme Toggle -->
+      <button
+        (click)="toggleTheme()"
+        class="p-2 rounded-full focus:outline-none"
+        [ngClass]="{
+          'hover:bg-gray-200': !isDarkMode,
+          'hover:bg-gray-700': isDarkMode
+        }"
+      >
+        <svg
+          *ngIf="!isDarkMode"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+          />
+        </svg>
+        <svg
+          *ngIf="isDarkMode"
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+          />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="pt-24 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Grafik -->
+    <section
+      class="lg:col-span-2 p-4 bg-white shadow-md rounded-lg dark:bg-gray-800"
+    >
+      <h2 class="text-xl font-semibold mb-4">Grafik Hasil Pemilu</h2>
+      <!-- Loading State -->
+      <div
+        *ngIf="isLoading"
+        class="pt-24 flex justify-center items-center py-12"
+      >
+        <div class="flex flex-col items-center gap-10">
+          <!-- Loading Text with Animated Dots -->
+          <span class="text-xl text-gray-700 font-medium">
+            Mohon Menunggu<span class="animate-dots"></span>
+          </span>
+          <!-- Spinning Circle with Enhanced Styling -->
+          <div class="relative flex justify-center items-center">
+            <svg
+              class="animate-spin h-20 w-20"
+              [ngClass]="{
+                'text-blue-400': !isDarkMode,
+                'text-blue-700': isDarkMode
+              }"
+              viewBox="0 0 24 24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+          </div>
+
+          <!-- Additional message for UX improvement -->
+          <span class="text-sm text-gray-500"
+            >Pemilihan belum dimulai oleh admin, harap sabar...</span
+          >
+        </div>
+      </div>
+      <div
+        *ngIf="!isLoading && electionData"
+        class="h-64 flex justify-center items-center bg-gray-200 rounded-lg dark:bg-gray-700"
+      >
+        <!-- Tampilkan data grafik -->
+        <p class="text-lg">
+          Menampilkan data untuk pemilu ID: {{ electionId }} dengan grafik tipe:
+          <span class="font-bold">{{ selectedGraphType }}</span>
+        </p>
+      </div>
+      <div *ngIf="errorMessage" class="text-red-500">{{ errorMessage }}</div>
+    </section>
+
+    <!-- Keterangan Grafik -->
+    <aside class="p-4 bg-white shadow-md rounded-lg dark:bg-gray-800">
+      <h2 class="text-lg font-semibold mb-4">Keterangan Grafik</h2>
+      <ul class="space-y-2">
+        <li *ngFor="let type of graphTypes">
+          <button
+            (click)="onGraphTypeChange(type)"
+            class="px-4 py-2 w-full text-left rounded-md hover:bg-gray-300 dark:hover:bg-gray-700"
+            [ngClass]="{
+              'bg-gray-300 dark:bg-gray-700': selectedGraphType === type,
+              'bg-gray-100 dark:bg-gray-600': selectedGraphType !== type
+            }"
+          >
+            {{ type }} Chart
+          </button>
+        </li>
+      </ul>
+    </aside>
+  </main>
+</div>

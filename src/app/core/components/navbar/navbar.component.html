@@ -1,0 +1,67 @@
+<nav class="bg-gray-800 text-white shadow-md">
+  <div class="container mx-auto flex items-center justify-between p-4">
+    <!-- Greeting -->
+    <h1 class="text-lg font-semibold">
+      Haii <span class="capitalize">{{ username }}</span>
+    </h1>
+
+    <!-- Hamburger Menu -->
+    <button
+      class="text-white focus:outline-none lg:hidden"
+      (click)="toggleSidenav()"
+      aria-label="Open sidenav"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-6 w-6"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 6h16M4 12h16m-7 6h7"
+        />
+      </svg>
+    </button>
+  </div>
+
+  <!-- Sidenav -->
+  <div
+    class="fixed top-0 left-0 h-full w-64 bg-gray-700 text-white transform transition-transform duration-300"
+    [class.translate-x-0]="isSidenavOpen"
+    [class.-translate-x-full]="!isSidenavOpen"
+  >
+    <div class="flex items-center justify-between px-4 py-4 bg-gray-800 shadow">
+      <h2 class="text-lg font-semibold">Menu</h2>
+      <button
+        class="text-white focus:outline-none"
+        (click)="toggleSidenav()"
+        aria-label="Close sidenav"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+    <ul class="mt-4">
+      <li class="px-4 py-2 hover:bg-gray-600"><a href="#">Dashboard</a></li>
+      <li class="px-4 py-2 hover:bg-gray-600"><a href="#">Profile</a></li>
+      <li class="px-4 py-2 hover:bg-gray-600"><a href="#">Settings</a></li>
+      <li class="px-4 py-2 hover:bg-gray-600"><a href="#">Logout</a></li>
+    </ul>
+  </div>
+</nav>

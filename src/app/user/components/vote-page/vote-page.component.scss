@@ -1,0 +1,19 @@
+@keyframes dotAnimation {
+  0% {
+    content: '';
+  }
+  33% {
+    content: '.';
+  }
+  66% {
+    content: '..';
+  }
+  100% {
+    content: '...';
+  }
+}
+
+.animate-dots::after {
+  content: ''; /* Ensure the text starts with nothing */
+  animation: dotAnimation 3s steps(3, end) infinite; /* Adjust timing as needed */
+}

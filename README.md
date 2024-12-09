@@ -1,27 +1,46 @@
-# FormaturFe
+***Generate Modul untuk Admin dan User***
+**Generate modul untuk admin**
+ng generate module /admin --routing
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.12.
+**Generate modul untuk user**
+ng generate module /user --routing
 
-## Development server
+***Generate Komponen untuk Admin dan User***
+**Generate komponen untuk admin**
+ng generate component /admin/components/admin-dashboard
+ng generate component /admin/components/manage-elections
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+***Generate Service untuk Admin dan User***
+**Generate komponen untuk user**
+ng generate component /user/components/user-dashboard
+ng generate component /user/components/vote-page
 
-## Code scaffolding
+**Generate service untuk admin**
+ng generate service /admin/services/admin-data
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+**Generate service untuk user**
+ng generate service /user/services/user-data
 
-## Build
+***Generate Komponen dan Service di Core & Shared***
+**Generate komponen umum di core (navbar, footer, dll.)**
+ng generate component /core/components/navbar
+ng generate component /core/components/footer
+ng generate component /core/components/header
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+**Generate service umum seperti auth dan api di core**
+ng generate service /core/services/auth
+ng generate service /core/services/api
 
-## Running unit tests
+**Generate model di core (misalnya untuk data pemilihan)**
+ng generate service /core/models/vote
+ng generate interface /core/models/auth --type=model
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+**Generate direktif di shared**
+ng generate directive /shared/directives/highlight
 
-## Running end-to-end tests
+***Generate guard untuk routing***
+**Generate guard untuk melindungi route admin**
+ng generate guard /core/guards/auth 
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+**Generate guard untuk melindungi route user**
+ng generate guard /core/guards/user-auth 
