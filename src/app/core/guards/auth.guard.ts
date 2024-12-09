@@ -25,7 +25,7 @@ export class AuthGuard implements CanActivate {
     return this.http.get<{ success: boolean; data: { role: string } }>('/api/v1/auth/user-role').pipe(
       map((response) => {
         const role = response.data.role;
-        console.log(role);
+        
 
         // Store role for frontend usage (temporary in-memory storage)
         this.authService.setUserRole(role);

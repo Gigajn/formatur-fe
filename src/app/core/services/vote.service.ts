@@ -21,7 +21,15 @@ export class VoteService {
   }
 
   // Kirim suara ke server
-  submitVote(candidateId: string, electionId: string): Observable<any> {
-    return this.http.post<any>(`${this.baseUrl}/elections/${electionId}/vote`, { candidateId });
+  submitVote(candidateIds: {}, electionId: string, authToken:string): Observable<any> {
+    return this.http.post<any>(
+      `${this.baseUrl}/elections/${electionId}/vote`,
+      { candidateIds },
+      {
+        headers: {
+          Authorization: `Bearer ${authToken}`, // Kirim token JWT di header
+        },
+      }
+    );
   }
 }

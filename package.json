@@ -24,6 +24,7 @@
     "@angular/platform-server": "^18.2.0",
     "@angular/router": "^18.2.0",
     "@angular/ssr": "^18.2.12",
+    "chart.js": "^4.4.7",
     "express": "^4.18.2",
     "ngx-cookie-service": "^18.0.0",
     "rxjs": "~7.8.0",

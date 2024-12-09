@@ -57,7 +57,7 @@ export class AdminDashboardComponent implements OnInit {
       next: (response: any) => {
         this.elections = response.data.elections; // Populate the elections array
         this.name = response.data.elections[0].creator.name;
-        console.log(this.elections);
+
 
         this.isLoading = false; // Stop loading after data is fetched
       },
@@ -84,9 +84,9 @@ export class AdminDashboardComponent implements OnInit {
     this.router.navigate(['/admin/manage']);
   }
   navigateToDetail(id: number) {
-    // console.log(this.router.navigate(['/admin/manage', id]));
+
     this.router.navigate(['/admin/manage', id])
-    // this.router.navigate(['/election', id]);
+
   }
     // Handle delete election
     deleteElection(id: string) {
@@ -94,7 +94,6 @@ export class AdminDashboardComponent implements OnInit {
 
         this.AdminDashboardService.deleteElection(id, this.authToken).subscribe(
           () => {
-            console.log('Election deleted successfully');
             this.fetchElections();  // Refresh the election list
           },
           (error) => {

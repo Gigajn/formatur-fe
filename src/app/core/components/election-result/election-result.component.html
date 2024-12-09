@@ -35,7 +35,7 @@
             />
           </svg>
         </button>
-        <h1 class="text-xl font-semibold"></h1>
+        <h1 class="text-xl font-semibold">Pemilu ID: {{ electionId }}</h1>
       </div>
 
       <!-- Theme Toggle -->
@@ -81,24 +81,33 @@
     </div>
   </header>
 
-  <!-- Konten Utama -->
-  <main class="pt-24 grid grid-cols-1 lg:grid-cols-3 gap-6">
-    <!-- Grafik -->
+  <!-- Main Content -->
+  <main class="pt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Election Results Section -->
     <section
-      class="lg:col-span-2 p-4 bg-white shadow-md rounded-lg dark:bg-gray-800"
+      class="lg:col-span-1 p-6 bg-white shadow-md rounded-lg"
+      [ngClass]="{
+        'bg-white': !isDarkMode,
+        'bg-gray-800': isDarkMode
+      }"
     >
-      <h2 class="text-xl font-semibold mb-4">Grafik Hasil Pemilu</h2>
+      <h2 class="text-2xl font-semibold mb-6">Grafik Hasil Pemilu</h2>
+
       <!-- Loading State -->
       <div
         *ngIf="isLoading"
         class="pt-24 flex justify-center items-center py-12"
       >
-        <div class="flex flex-col items-center gap-10">
-          <!-- Loading Text with Animated Dots -->
-          <span class="text-xl text-gray-700 font-medium">
+        <div class="flex flex-col items-center gap-6">
+          <span
+            class="text-xl font-medium"
+            [ngClass]="{
+              'text-gray-700': !isDarkMode,
+              'text-gray-300': isDarkMode
+            }"
+          >
             Mohon Menunggu<span class="animate-dots"></span>
           </span>
-          <!-- Spinning Circle with Enhanced Styling -->
           <div class="relative flex justify-center items-center">
             <svg
               class="animate-spin h-20 w-20"
@@ -124,43 +133,153 @@
               ></path>
             </svg>
           </div>
-
-          <!-- Additional message for UX improvement -->
-          <span class="text-sm text-gray-500"
-            >Pemilihan belum dimulai oleh admin, harap sabar...</span
+          <span
+            class="text-sm"
+            [ngClass]="{
+              'text-gray-500': !isDarkMode,
+              'text-gray-400': isDarkMode
+            }"
           >
+            Pemilihan belum dimulai oleh admin, harap sabar...
+          </span>
         </div>
       </div>
-      <div
-        *ngIf="!isLoading && electionData"
-        class="h-64 flex justify-center items-center bg-gray-200 rounded-lg dark:bg-gray-700"
-      >
-        <!-- Tampilkan data grafik -->
-        <p class="text-lg">
-          Menampilkan data untuk pemilu ID: {{ electionId }} dengan grafik tipe:
-          <span class="font-bold">{{ selectedGraphType }}</span>
-        </p>
+
+      <!-- Information Section -->
+      <div *ngIf="!isLoading && candidates.length > 0" class="space-y-4 mt-6">
+        <div
+          class="rounded-lg p-4"
+          [ngClass]="{
+            'bg-gray-200': !isDarkMode,
+            'bg-gray-700': isDarkMode
+          }"
+        >
+          <p
+            class="text-lg"
+            [ngClass]="{
+              'text-gray-800': !isDarkMode,
+              'text-gray-200': isDarkMode
+            }"
+          >
+            Pemilu ID: {{ electionId }} | Tipe Grafik: {{ selectedGraphType }}
+          </p>
+          <div *ngFor="let candidate of candidates" class="mt-4">
+            <div class="flex items-start">
+              <img
+                [src]="candidate.photoPath"
+                [alt]="candidate.name"
+                class="w-14 h-14 mr-4 rounded-full"
+              />
+              <div>
+                <h3
+                  class="font-semibold"
+                  [ngClass]="{
+                    'text-gray-900': !isDarkMode,
+                    'text-gray-100': isDarkMode
+                  }"
+                >
+                  {{ candidate.name }}
+                </h3>
+                <p
+                  [ngClass]="{
+                    'text-gray-800': !isDarkMode,
+                    'text-gray-300': isDarkMode
+                  }"
+                >
+                  {{ candidate.mission }}
+                </p>
+                <p
+                  class="text-sm"
+                  [ngClass]="{
+                    'text-gray-500': !isDarkMode,
+                    'text-gray-400': isDarkMode
+                  }"
+                >
+                  {{ candidate.vision }}
+                </p>
+                <p class="mt-2">
+                  Jumlah Pemilih: <strong>{{ candidate.voters.length }}</strong>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div *ngIf="errorMessage" class="text-red-500">{{ errorMessage }}</div>
+
+      <div *ngIf="errorMessage" class="text-red-500">
+        {{ errorMessage }}
+      </div>
     </section>
 
-    <!-- Keterangan Grafik -->
-    <aside class="p-4 bg-white shadow-md rounded-lg dark:bg-gray-800">
+    <!-- Graph Type Selection -->
+    <aside
+      class="p-6 bg-white shadow-md rounded-lg"
+      [ngClass]="{
+        'bg-white': !isDarkMode,
+        'bg-gray-800': isDarkMode
+      }"
+    >
+      <!-- Grafik -->
+      <div *ngIf="!isLoading && candidates.length > 0">
+        <app-election-chart
+          [candidates]="candidates"
+          [chartType]="selectedGraphType"
+        ></app-election-chart>
+
+        <!-- Button to open the large chart modal -->
+        <button
+          (click)="openGraphModal()"
+          class="mt-4 px-6 py-2 bg-blue-600 text-white rounded-md"
+        >
+          Lihat Grafik Besar
+        </button>
+      </div>
+
       <h2 class="text-lg font-semibold mb-4">Keterangan Grafik</h2>
-      <ul class="space-y-2">
-        <li *ngFor="let type of graphTypes">
+      <div class="grid grid-cols-2 gap-4">
+        <div *ngFor="let type of graphTypes">
           <button
             (click)="onGraphTypeChange(type)"
-            class="px-4 py-2 w-full text-left rounded-md hover:bg-gray-300 dark:hover:bg-gray-700"
+            class="px-6 py-3 w-full text-center rounded-md"
             [ngClass]="{
-              'bg-gray-300 dark:bg-gray-700': selectedGraphType === type,
-              'bg-gray-100 dark:bg-gray-600': selectedGraphType !== type
+              'bg-gray-300 hover:bg-gray-400':
+                !isDarkMode && selectedGraphType === type,
+              'bg-gray-100 hover:bg-gray-200':
+                !isDarkMode && selectedGraphType !== type,
+              'bg-gray-700 hover:bg-gray-600':
+                isDarkMode && selectedGraphType === type,
+              'bg-gray-600 hover:bg-gray-500':
+                isDarkMode && selectedGraphType !== type
             }"
           >
             {{ type }} Chart
           </button>
-        </li>
-      </ul>
+        </div>
+      </div>
     </aside>
   </main>
+</div>
+
+<!-- Modal Popup -->
+<div
+  *ngIf="isModalOpen"
+  class="fixed inset-0 bg-gray-800 bg-opacity-50 flex justify-center items-center z-50"
+  (click)="closeGraphModal()"
+>
+  <div class="bg-white rounded-lg p-8 w-11/12 lg:w-3/4 max-w-7xl">
+    <h3 class="text-2xl font-semibold mb-4 text-center">Grafik Besar</h3>
+    <!-- Grafik yang berputar pada layar kecil -->
+    <app-election-chart
+      [candidates]="candidates"
+      [chartType]="selectedGraphType"
+    ></app-election-chart>
+    <div class="mt-6 text-center">
+      <button
+        (click)="closeGraphModal()"
+        class="px-6 py-2 bg-red-600 text-white rounded-md"
+      >
+        Tutup
+      </button>
+    </div>
+  </div>
 </div>

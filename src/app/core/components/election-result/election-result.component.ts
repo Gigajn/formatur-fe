@@ -1,11 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ElectionService } from '../../services/election.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
+import { animate, style, transition, trigger } from '@angular/animations';
+import { ElectionChartComponent } from '../election-chart/election-chart.component';
 
 @Component({
   selector: 'app-election-result',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, ElectionChartComponent],
+  animations: [
+    trigger('fadeIn', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(20px)' }),
+        animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))
+      ])
+    ])
+  ],
   templateUrl: './election-result.component.html',
   styleUrl: './election-result.component.scss',
 })
@@ -16,24 +28,57 @@ export class ElectionResultComponent implements OnInit {
   isLoading: boolean = true;
   electionId!: string; // ID dari rute
   electionData: any; // Data hasil pemilu
+  candidates: any[] = [];
   errorMessage: string = ''; // Error handling
+  isModalOpen: boolean = false;
 
-  constructor(private electionService: ElectionService) {}
+  constructor(
+    private electionService: ElectionService,
+    private route: ActivatedRoute,
+    private AuthService: AuthService,
+    private router: Router,
+
+  ) {}
   ngOnInit(): void {
     this.loadThemePreference();
+    this.getAccessCode();
   }
 
-  fetchElectionData(): void {
-    this.isLoading = true; // Tampilkan loading
+  getAccessCode(): void {
+    this.route.queryParams.subscribe((params) => {
+      const accessCode = this.AuthService.getAccessCode();
+      const authToken = this.AuthService.getAuthToken();
 
-    this.electionService.getElectionDataById(this.electionId).subscribe({
-      next: (data) => {
-        this.electionData = data;
-        this.isLoading = false;
+
+      if (accessCode) {
+        this.fetchElectionData(accessCode, authToken);
+      } else {
+        this.errorMessage = 'Access code is missing!';
+        this.router.navigate(['/unauthorized']);
+      }
+    });
+  }
+
+  fetchElectionData(accessCode: string, authToken: string): void {
+    this.electionService.getElectionData(accessCode, authToken).subscribe({
+      next: (response) => {
+        if (response.status === 'ONGOING') {
+          this.candidates = response.data.candidates;
+          this.electionData = response.data;
+          this.isLoading = false;
+          
+        } else if (response.status === 'PENDING') {
+          this.isLoading = true;
+        } else if (response.status === 'COMPLETED') {
+          this.router.navigate(['/results'], {
+            queryParams: { electionId: response.data.electionId },
+          });
+        } else {
+          this.errorMessage = 'Invalid election status.';
+        }
       },
       error: (error) => {
-        this.errorMessage = error.error?.message || 'Gagal memuat data pemilu.';
-        this.isLoading = false;
+        this.errorMessage = error.error?.message || 'Failed to fetch election data.';
       },
     });
   }
@@ -52,6 +97,16 @@ export class ElectionResultComponent implements OnInit {
     const darkMode = localStorage.getItem('isDarkMode');
     this.isDarkMode = darkMode ? JSON.parse(darkMode) : false;
   }
+
+    // Fungsi untuk membuka modal
+    openGraphModal() {
+      this.isModalOpen = true;
+    }
+
+    // Fungsi untuk menutup modal
+    closeGraphModal() {
+      this.isModalOpen = false;
+    }
 
   goBack() {
     throw new Error('Method not implemented.');

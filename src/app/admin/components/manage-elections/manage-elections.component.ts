@@ -91,7 +91,7 @@ export class ManageElectionsComponent implements OnInit {
       requiredVotes: ['', [Validators.required, Validators.min(1)]],
       description: [''],
       accessCode: ['', Validators.required],
-      status: ['PENDING'],
+      status: ['PENDING', Validators.required],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       candidates: this.fb.array([]),
@@ -105,7 +105,7 @@ export class ManageElectionsComponent implements OnInit {
       identityNumber: [''],
       vision: [''],
       mission: [''],
-      imageUrl: [''],
+      photoPath: [''],
       additionalInfo: this.fb.array([]),
       voters: this.fb.array([]),
     });
@@ -141,7 +141,7 @@ export class ManageElectionsComponent implements OnInit {
 
   populateForm() {
     // Assign the retrieved election data to the form fields
-    console.log(this.election);
+
     const startDate = new Date(this.election.data.election.startDate);
     const endDate = new Date(this.election.data.election.endDate);
 
@@ -150,6 +150,7 @@ export class ManageElectionsComponent implements OnInit {
       requiredVotes: this.election.data.election.requiredVotes,
       description: this.election.data.election.description,
       accessCode: this.election.data.election.accessCode,
+      status: this.election.data.election.status,
       startDate: startDate.toISOString().slice(0, 16), // yyyy-MM-ddTHH:mm
       endDate: endDate.toISOString().slice(0, 16), // yyyy-MM-ddTHH:mm
       // ... other form fields
@@ -242,7 +243,7 @@ export class ManageElectionsComponent implements OnInit {
       .subscribe({
         next: (voters: any[]) => {
           this.existingVoters = voters.filter(voter => voter); // Remove null values
-          console.log("exciteing", this.existingVoters);
+
 
         },
         error: (error) => {
@@ -420,7 +421,7 @@ export class ManageElectionsComponent implements OnInit {
   }
 
   private handleSuccess(message: string): void {
-    console.log(message);
+
     // Implement your success notification here
   }
 
@@ -445,7 +446,7 @@ export class ManageElectionsComponent implements OnInit {
         .deleteCandidate(this.electionId, candidateId, authToken)
         .subscribe(
           (response) => {
-            console.log('Candidate deleted successfully:', response);
+
             // Setelah berhasil menghapus, kita hapus dari array candidates di frontend
             this.candidates = this.candidates.filter(
               (candidate) => candidate._id !== candidateId
@@ -463,27 +464,12 @@ export class ManageElectionsComponent implements OnInit {
   submitCandidate(): void {
     if (this.electionForm.valid) {
       const newCandidate = this.candidateForm.value;
-      console.log('New Candidate:', newCandidate);
-      console.log('Old Candidate:', this.candidates);
-
-      // Check if candidates array has non-FormGroup objects, convert them to FormGroup
-      // this.candidates = this.candidates.map((candidate) => {
-      //   return candidate instanceof FormGroup
-      //     ? candidate
-      //     : this.fb.group(candidate);
-      // });
-
 
 
       // Menambahkan kandidat baru ke electionForm
       const candidateGroup = newCandidate; // Membuat FormGroup dari candidateForm
       this.candidates.push(candidateGroup);
 
-      // Menampilkan nilai dari semua kandidat
-      console.log(
-        'Current Candidates:',
-        this.candidates.map((candidate) => candidate.value)
-      );
 
       this.isSubmitting = true;
       const formData = {
@@ -495,7 +481,6 @@ export class ManageElectionsComponent implements OnInit {
         .updateElection(this.electionId, formData, this.authToken)
         .subscribe({
           next: (response) => {
-            console.log('Election Update successfully:', response);
             if (this.electionId) {
               this.getElectionData(this.electionId);
             }
@@ -558,23 +543,33 @@ export class ManageElectionsComponent implements OnInit {
 
   saveDraft(): void {
     if (this.electionForm.valid) {
-      console.log('bisa');
-      console.log("current candidate", this.currentCandidates);
-
+      // Extract only the _id from voters
+      const voterIds = this.existingVoters.map(voter => {
+        // Check if voter has data property (based on your error message structure)
+        if (voter.data && voter.data._id) {
+          return voter.data._id;
+        }
+        // If voter directly has _id property
+        if (voter._id) {
+          return voter._id;
+        }
+        return voter; // fallback if id not found in expected structure
+      });
 
       const draftData = {
         ...this.electionForm.value,
         candidates: this.currentCandidates,
-
+        voters: voterIds, // Use the extracted voter IDs instead of full voter objects
       };
-      console.log(draftData);
+
+
 
       const authToken = this.AuthService.getAuthToken();
       if (!this.electionId) {
         this.electionService.createElection(draftData, authToken).subscribe({
           next: (response) => {
-            console.log('Draft saved successfully:', response);
-            this.electionId = response['data'].election._id; // response.data._id
+
+            this.electionId = response['data'].election._id;
             this.currentStep = 2;
             this.router.navigate(['/admin/manage', this.electionId]);
           },
@@ -583,8 +578,8 @@ export class ManageElectionsComponent implements OnInit {
       } else {
         this.electionService.updateElection(this.electionId, draftData, authToken).subscribe({
           next: (response) => {
-            console.log('Draft saved successfully:', response);
-            this.electionId = response['data'].election._id; // response.data._id
+            
+            this.electionId = response['data'].election._id;
             this.currentStep = 2;
             this.router.navigate(['/admin/manage', this.electionId]);
           },

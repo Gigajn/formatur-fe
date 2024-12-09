@@ -70,10 +70,10 @@ export class ElectionService {
 
   getElectionData(accessCode: string, authToken: string): Observable<any> {
     // return this.http.post('/api/v1/elections/data', { accessCode });
-    console.log('token', authToken);
+    
 
     return this.http.post<any>(
-      `${this.apiUrl}/elections/data`,
+      `${this.apiUrl}/data`,
       {
         accessCode: accessCode,
       },
