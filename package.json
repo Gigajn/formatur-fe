@@ -20,7 +20,7 @@
     "@angular/platform-browser-dynamic": "^18.2.13",
     "@angular/platform-server": "^18.2.13",
     "@angular/router": "^18.2.13",
-    "@angular/ssr": "^17.3.9",
+    "@angular/ssr": "^18.2.12",
     "chart.js": "^4.4.7",
     "express": "^4.18.2",
     "rxjs": "~7.8.0",
@@ -29,8 +29,8 @@
     "zone.js": "~0.14.3"
   },
   "devDependencies": {
-    "@angular-devkit/build-angular": "^17.3.9",
-    "@angular/cli": "^17.3.9",
+    "@angular-devkit/build-angular": "^18.2.12",
+    "@angular/cli": "^18.2.12",
     "@angular/compiler-cli": "^18.2.13",
     "@types/express": "^4.17.17",
     "@types/jasmine": "~5.1.0",
