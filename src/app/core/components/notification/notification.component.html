@@ -1,0 +1,20 @@
+<div
+class="fixed top-4 right-4 p-4 rounded-lg shadow-lg transform transition-transform duration-300 ease-in-out"
+[ngClass]="{
+  'bg-green-100 border-l-4 border-green-500 text-green-700': type === 'success',
+  'bg-red-100 border-l-4 border-red-500 text-red-700': type === 'error',
+  'bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700': type === 'warning'
+}"
+>
+<div class="flex justify-between items-center">
+  <p class="text-sm font-medium">{{ message }}</p>
+  <button
+    (click)="close.emit()"
+    class="ml-4 text-gray-400 hover:text-gray-600"
+  >
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+    </svg>
+  </button>
+</div>
+</div>
