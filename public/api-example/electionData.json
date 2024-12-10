@@ -1,0 +1,84 @@
+{
+  "elections": [
+    {
+      "_id": "6371e0b7c7e3a4d8c9a0f001",
+      "name": "Pemilihan Ketua OSIS",
+      "description": "Pemilihan ketua OSIS untuk tahun ajaran baru.",
+      "requiredVotes": 100,
+      "accessCode": "OSIS2024",
+      "candidates": [
+        {
+          "_id": "6371e0b7c7e3a4d8c9a0f002",
+          "name": "Andi Pratama",
+          "identityNumber": "1001",
+          "vision": "Menjadikan OSIS sebagai wadah inovasi siswa.",
+          "mission": "1. Mengadakan kegiatan tahunan kreatif\n2. Meningkatkan komunikasi antar siswa.",
+          "additionalInfo": {
+            "achievements": "Juara Debat Nasional 2023"
+          },
+          "photoPath": "https://via.placeholder.com/150/0000FF?text=Andi",
+          "voters": []
+        },
+        {
+          "_id": "6371e0b7c7e3a4d8c9a0f003",
+          "name": "Siti Rahmawati",
+          "identityNumber": "1002",
+          "vision": "Membangun lingkungan sekolah yang lebih ramah.",
+          "mission": "1. Menyediakan ruang diskusi siswa\n2. Membuat program mentoring siswa.",
+          "additionalInfo": {
+            "achievements": "Ketua Klub Bahasa Inggris 2023"
+          },
+          "photoPath": "https://via.placeholder.com/150/FF0000?text=Siti",
+          "voters": []
+        },
+        {
+          "_id": "6371e0b7c7e3a4d8c9a0f004",
+          "name": "Budi Santoso",
+          "identityNumber": "1003",
+          "vision": "Memajukan kreativitas siswa dalam bidang seni.",
+          "mission": "1. Membuka program pelatihan seni modern\n2. Mendukung pameran seni siswa.",
+          "additionalInfo": {
+            "achievements": "Juara Lomba Fotografi 2022"
+          },
+          "photoPath": "https://via.placeholder.com/150/008000?text=Budi",
+          "voters": []
+        }
+      ],
+      "status": "ONGOING",
+      "creator": "6371e0b7c7e3a4d8c9a0f010",
+      "voters": [
+        "6371e0b7c7e3a4d8c9a0f011",
+        "6371e0b7c7e3a4d8c9a0f012"
+      ],
+      "startDate": "2024-01-01T08:00:00.000Z",
+      "endDate": "2024-01-15T17:00:00.000Z",
+      "isActive": true
+    }
+  ],
+  "users": [
+    {
+      "_id": "6371e0b7c7e3a4d8c9a0f010",
+      "name": "Admin Pemilu",
+      "identityNumber": "9999",
+      "role": "ADMIN",
+      "isActive": true,
+      "lastLogin": "2023-11-20T10:00:00.000Z"
+    },
+    {
+      "_id": "6371e0b7c7e3a4d8c9a0f011",
+      "name": "John Doe",
+      "identityNumber": "2001",
+      "role": "USER",
+      "isActive": true,
+      "lastLogin": "2023-11-19T09:00:00.000Z"
+    },
+    {
+      "_id": "6371e0b7c7e3a4d8c9a0f012",
+      "name": "Jane Smith",
+      "identityNumber": "2002",
+      "role": "USER",
+      "isActive": true,
+      "lastLogin": "2023-11-19T09:30:00.000Z"
+    }
+  ]
+}
