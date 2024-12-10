@@ -1,48 +1,30 @@
 import { AuthService } from './../services/auth.service';
-import { Injectable } from '@angular/core';
-import { CanActivate, Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class AuthGuard implements CanActivate {
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    private http: HttpClient
-  ) {}
 
-  canActivate(): Observable<boolean> {
-    if (!this.authService.isAuthenticated()) {
-      this.router.navigate(['/login']);
-      return new Observable<boolean>((observer) => observer.next(false));
+export const AuthGuard: CanActivateFn = async (route, state) => {
+  const authService = inject(AuthService); // Inject AuthService
+  const router = inject(Router); // Inject Router
+
+  try {
+    // Use firstValueFrom to convert observable to promise and await its result
+    const roleResponse = await firstValueFrom(authService.getRoleFromBackend());
+    const role = roleResponse.data.role;
+
+    if (role === 'ADMIN' || role === 'SUPERADMIN') {
+      return true; // Allow access if role is 'USER'
+    } else {
+      // Redirect to login if the role is not 'USER'
+      router.navigate(['/login']);
+      return false;
     }
+  } catch (error) {
+    // Handle error (if any) and redirect to login page
+    console.error('Error fetching role', error);
 
-    // Fetch role securely from the backend
-    return this.http.get<{ success: boolean; data: { role: string } }>('/api/v1/auth/user-role').pipe(
-      map((response) => {
-        const role = response.data.role;
-        
-
-        // Store role for frontend usage (temporary in-memory storage)
-        this.authService.setUserRole(role);
-
-        // Allow access based on role
-        if (role === 'ADMIN' || role === 'SUPERADMIN') {
-          return true;
-        } else {
-          this.router.navigate(['/unauthorized']); // Redirect unauthorized users
-          return false;
-        }
-      }),
-      catchError((error) => {
-        console.error('Error fetching user role:', error);
-        this.router.navigate(['/login']); // Redirect to login on error
-        return new Observable<boolean>((observer) => observer.next(false));
-      })
-    );
+    router.navigate(['/login']);
+    return false;
   }
 }

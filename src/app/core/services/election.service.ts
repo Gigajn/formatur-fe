@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Election, Candidate } from '../models/election.model';
+import { environment } from '../environment/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ElectionService {
-  private apiUrl = 'http://localhost:5000/api/v1/elections';
+  env = environment.apiBaseUrl;
+  private apiUrl = this.env + '/elections';
   private currentElection = new BehaviorSubject<Election | null>(null);
 
   constructor(private http: HttpClient) {}
@@ -70,7 +72,7 @@ export class ElectionService {
 
   getElectionData(accessCode: string, authToken: string): Observable<any> {
     // return this.http.post('/api/v1/elections/data', { accessCode });
-    
+
 
     return this.http.post<any>(
       `${this.apiUrl}/data`,
@@ -124,20 +126,4 @@ export class ElectionService {
       }
     );
   }
-
-  // getCurrentElection(): Observable<Election | null> {
-  //   return this.currentElection.asObservable();
-  // }
-
-  // getElection(id: string): Observable<Election> {
-  //   return this.http.get<Election>(`${this.apiUrl}/elections/${id}`);
-  // }
-
-  // addCandidate(electionId: string, candidate: Candidate): Observable<Election> {
-  //   return this.http.post<Election>(`${this.apiUrl}/elections/${electionId}/candidates`, candidate);
-  // }
-
-  // deleteCandidate(electionId: string, candidateId: string): Observable<Election> {
-  //   return this.http.delete<Election>(`${this.apiUrl}/elections/${electionId}/candidates/${candidateId}`);
-  // }
 }

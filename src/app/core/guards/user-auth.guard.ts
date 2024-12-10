@@ -23,7 +23,10 @@ export const userAuthGuard: CanActivateFn = async (route, state) => {
   } catch (error) {
     // Handle error (if any) and redirect to login page
     console.error('Error fetching role', error);
+    
     router.navigate(['/login']);
     return false;
   }
+
+
 };

@@ -1,3 +1,4 @@
+import { environment } from './../environment/environment';
 import { AuthService } from './auth.service';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
@@ -7,7 +8,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class AdminDashboardService {
-  private apiUrl = 'http://localhost:5000/api/v1/elections'; // Base API URL
+  env = environment.apiBaseUrl;
+  private apiUrl = this.env + '/elections'; // Base API URL
 
   constructor(private http: HttpClient, private AuthService: AuthService) {}
 

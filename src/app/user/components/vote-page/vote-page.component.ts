@@ -59,6 +59,8 @@ export class VotePageComponent implements OnInit {
   fetchElectionData(accessCode: string, authToken: string): void {
     this.electionService.getElectionData(accessCode, authToken).subscribe({
       next: (response) => {
+        console.log(response);
+
         if (response.status === 'ONGOING') {
           this.candidates = response.data.candidates;
           this.idElection = response.data._id;
@@ -68,9 +70,15 @@ export class VotePageComponent implements OnInit {
         } else if (response.status === 'PENDING') {
           this.isLoading = true;
         } else if (response.status === 'COMPLETED') {
-          this.router.navigate(['/results'], {
-            queryParams: { electionId: response.data.electionId },
-          });
+          alert(
+            'Election have be done. You will be redirected to the election result page.'
+          );
+          this.idElection = response.data._id;
+          console.log(this.idElection);
+
+
+
+          this.router.navigate(['election-result/', this.idElection]);
         } else {
           this.errorMessage = 'Invalid election status.';
         }

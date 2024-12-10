@@ -8,9 +8,9 @@ const routes: Routes = [
   {
     path: '',
     children: [
-      { path: '', component: AdminDashboardComponent }, // Default admin dashboard
-      { path: 'manage', component: ManageElectionsComponent },
-      { path: 'manage/:id', component: ManageElectionsComponent },
+      { path: '', component: AdminDashboardComponent, canActivate: [AuthGuard] }, // Default admin dashboard
+      { path: 'manage', component: ManageElectionsComponent, canActivate: [AuthGuard] },
+      { path: 'manage/:id', component: ManageElectionsComponent, canActivate: [AuthGuard] },
       // { path: 'manage', component: AdminDashboardComponent, canActivate: [AuthGuard] }, // Tambahkan rute lain jika perlu
     ],
   },

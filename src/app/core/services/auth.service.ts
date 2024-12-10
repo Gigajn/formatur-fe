@@ -2,12 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { CookieService } from 'ngx-cookie-service';
+import { environment } from '../environment/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:5000/api/v1/auth'; // API Login
+  env = environment.apiBaseUrl;
+  private apiUrl = this.env + '/auth'; // API Login
   private userRole: string | null = null; // Role sementara untuk frontend
   private accessCode: string | null = null; // AccessCode sementara untuk frontend
 

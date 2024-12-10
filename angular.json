@@ -32,7 +32,6 @@
               }
             ],
             "styles": [
-              "node_modules/chart.js/dist/chart.css",
               "src/styles.scss"
             ],
             "scripts": [],
@@ -97,7 +96,6 @@
               }
             ],
             "styles": [
-              "node_modules/chart.js/dist/chart.css",
               "src/styles.scss"
             ],
             "scripts": []
