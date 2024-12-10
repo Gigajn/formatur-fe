@@ -155,7 +155,7 @@
     >
       <div
         *ngFor="let candidate of candidates"
-        class="group relative bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02]"
+        class="group relative rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02]"
         [ngClass]="{
           'bg-white': !isDarkMode,
           'bg-gray-300': isDarkMode
@@ -277,7 +277,7 @@
 
         <!-- Modal Content -->
         <div
-          class="relative bg-white dark:bg-gray-800 rounded-2xl max-w-2xl w-full mx-auto p-6 md:p-8 shadow-xl transform transition-all"
+          class="relative rounded-2xl max-w-2xl w-full mx-auto p-6 md:p-8 shadow-xl transform transition-all"
           [ngClass]="{
             'bg-white': !isDarkMode,
             'bg-gray-300': isDarkMode
