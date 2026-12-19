@@ -1,0 +1,83 @@
+.dashboard-header nav {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.dashboard-header .brand {
+  width: 154px;
+  margin: 0;
+  flex-shrink: 0;
+}
+.admin-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 1;
+}
+.admin-navigation button {
+  white-space: nowrap;
+  padding-inline: 10px;
+}
+.dashboard-header .admin-navigation > button.selected {
+  background: #f7e2df;
+  color: var(--wine);
+}
+.admin-navigation .profile {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 8px;
+}
+.menu-toggle {
+  display: none;
+}
+@media (max-width: 940px) {
+  .dashboard-header {
+    position: relative;
+    z-index: 3;
+  }
+  .dashboard-header nav {
+    position: relative;
+    min-height: 66px;
+    padding-block: 6px;
+  }
+  .dashboard-header .brand {
+    width: 124px;
+  }
+  .dashboard-header .menu-toggle {
+    display: inline-flex;
+    gap: 8px;
+    padding: 10px 13px;
+    background: #fffdfb;
+    border: 1px solid #e7d7d8;
+  }
+  .admin-navigation {
+    display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    right: 5%;
+    width: min(300px, 90%);
+    padding: 8px;
+    background: #fffdfb;
+    border: 1px solid #e7d7d8;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px #321b2426;
+  }
+  .admin-navigation.open {
+    display: grid;
+    justify-content: stretch;
+  }
+  .admin-navigation > button {
+    justify-content: flex-start;
+    padding-inline: 12px;
+  }
+  .admin-navigation .profile {
+    display: none;
+  }
+  .admin-navigation .logout {
+    margin-top: 4px;
+    border-top: 1px solid #eadbdc;
+    border-radius: 0 0 9px 9px;
+  }
+}
