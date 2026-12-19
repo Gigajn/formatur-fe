@@ -2,9 +2,9 @@
   <nav>
     <img
       class="brand"
-      src="imm.webp"
-      width="2103"
-      height="837"
+      src="musycab.svg"
+      width="1800"
+      height="900"
       alt="Musycab XXI IMM Djazman Al-Kindi"
     /><a routerLink="/admin">← Dasbor</a>
   </nav>
@@ -13,172 +13,482 @@
   <section>
     <div>
       <small>PERSIAPAN PEMILIHAN</small>
-      <h1>{{ id ? 'Edit draf' : 'Buat pemilihan' }}</h1>
+      <h1>{{ id ? draft.name : 'Buat pemilihan' }}</h1>
     </div>
   </section>
-  <aside role="status">
-    {{ busy ? 'Memproses…' : notice }}
-    @if (error) {
-      <p role="alert">{{ error }}</p>
-    }
-  </aside>
-  @if (ready) {
-    <form #poll="ngForm" (ngSubmit)="poll.valid && save()">
-      <h2>01 · Informasi pemilihan</h2>
-      <label
-        >Nama pemilihan<input
-          required
-          name="name"
-          [(ngModel)]="draft.name"
-          maxlength="100"
-      /></label>
-      <label
-        >Jumlah pilihan per pemilih<input
-          name="count"
-          type="number"
-          required
-          min="1"
-          [(ngModel)]="draft.requiredVotes"
-      /></label>
-      <label class="wide"
-        >Deskripsi<textarea
-          name="description"
-          [(ngModel)]="draft.description"
-        ></textarea>
-      </label>
-      <label
-        >Mulai<input
-          type="datetime-local"
-          required
-          name="start"
-          [(ngModel)]="draft.startDate"
-      /></label>
-      <label
-        >Selesai<input
-          type="datetime-local"
-          required
-          name="end"
-          [(ngModel)]="draft.endDate"
-      /></label>
-      <p class="wide">
-        Jadwal mengikuti waktu lokal. Buka dan tutup pemilihan secara manual
-        dari dasbor.
-      </p>
-      <label
-        >Kode akses pemilih<input
-          required
-          name="code"
-          [(ngModel)]="draft.accessCode"
-      /></label>
-      <button type="button" (click)="generate()">Buat kode baru</button>
-      <h2>02 · Kandidat ({{ candidates.length }})</h2>
-      @for (c of candidates; track c; let n = $index) {
-        <fieldset>
-          <label
-            >Nama kandidat {{ n + 1
-            }}<input required name="candidate{{ n }}" [(ngModel)]="c.name"
-          /></label>
-          <label
-            >Nomor identitas<input
-              name="identity{{ n }}"
-              [(ngModel)]="c.identityNumber"
-          /></label>
-          <label class="wide"
-            >Tautan foto<input
-              name="photo{{ n }}"
-              [(ngModel)]="c.photoPath"
-              placeholder="https://"
-          /></label>
-          <label
-            >Visi<textarea
-              name="vision{{ n }}"
-              [(ngModel)]="c.vision"
-            ></textarea>
-          </label>
-          <label
-            >Misi<textarea
-              name="mission{{ n }}"
-              [(ngModel)]="c.mission"
-            ></textarea>
-          </label>
-          @for (info of c.additionalInfo; track info; let j = $index) {
-            <div class="actions wide">
-              <label
-                >Judul<input
-                  name="key{{ n }}-{{ j }}"
-                  [(ngModel)]="info.name"
-                  required
-              /></label>
-              <label
-                >Isi<input
-                  name="value{{ n }}-{{ j }}"
-                  [(ngModel)]="info.value"
-                  required
-              /></label>
-              <button type="button" (click)="c.additionalInfo.splice(j, 1)">
-                Hapus info
-              </button>
-            </div>
-          }
-          <button
-            type="button"
-            (click)="c.additionalInfo.push({ name: '', value: '' })"
-          >
-            ＋ Info tambahan
-          </button>
-          <button
-            type="button"
-            class="danger"
-            (click)="candidates.splice(n, 1)"
-          >
-            Hapus kandidat
-          </button>
-        </fieldset>
+  @if (busy || notice || error) {
+    <aside role="status">
+      {{ busy ? 'Memproses…' : notice }}
+      @if (error) {
+        <p role="alert">{{ error }}</p>
       }
-      <button
-        type="button"
-        (click)="candidates.push({ name: '', additionalInfo: [] })"
-      >
-        ＋ Tambah kandidat
-      </button>
-      <button class="primary" [disabled]="busy || poll.invalid">
-        Simpan draf
-      </button>
-    </form>
-    <h2>03 · Pemilih ({{ voters.length }})</h2>
-    @if (id) {
-      <form
-        #registration="ngForm"
-        (ngSubmit)="registration.valid && register()"
-      >
+    </aside>
+  }
+  @if (ready) {
+    <div class="steps" aria-label="Bagian draf">
+      @for (
+        label of ['Pengaturan', 'Calon', 'Pemilih'];
+        track label;
+        let i = $index
+      ) {
+        <button
+          [class.on]="tab === i + 1"
+          [attr.aria-current]="tab === i + 1 ? 'step' : null"
+          (click)="switchTab(i + 1)"
+        >
+          <b>0{{ i + 1 }}</b
+          >{{ label }}
+        </button>
+      }
+    </div>
+    <form
+      [class.off]="tab === 3"
+      #poll="ngForm"
+      (ngSubmit)="poll.valid && save()"
+    >
+      <div class="blockform" [class.off]="tab !== 1">
+        <div class="ribbon">
+          <div>
+            <small>ATURAN SURAT SUARA</small
+            ><strong
+              >Pilih {{ draft.requiredVotes || 0 }} dari
+              {{ limit }} calon</strong
+            >
+          </div>
+          <span>{{ draft.seats || 0 }} kursi</span>
+        </div>
+        <h2>Informasi pemilihan</h2>
         <label
-          >Nomor identitas<input
-            list="directory"
+          >Jenis pemilihan<select
+            name="kind"
+            [(ngModel)]="draft.kind"
+            (change)="preset()"
+            [disabled]="!!id"
+          >
+            <option value="CHAIR">Ketua Umum</option>
+            <option value="FORMATION">Formatur</option>
+            <option value="CUSTOM">Khusus</option>
+          </select></label
+        >
+        <label
+          >Jumlah calon<input
             required
-            name="identity"
-            [(ngModel)]="voter.identityNumber"
-            (ngModelChange)="identify()"
+            min="1"
+            max="500"
+            name="total"
+            type="number"
+            [(ngModel)]="draft.candidateTotal"
         /></label>
-        <datalist id="directory">
-          @for (v of directory; track v._id) {
-            <option [value]="v.identityNumber">{{ v.name }}</option>
+        <label
+          >Nama pemilihan<input
+            required
+            name="name"
+            [(ngModel)]="draft.name"
+            maxlength="100"
+        /></label>
+        <label
+          >Jumlah pilihan per pemilih<input
+            name="count"
+            [max]="limit"
+            type="number"
+            required
+            min="1"
+            [(ngModel)]="draft.requiredVotes"
+        /></label>
+        <label class="wide"
+          >Deskripsi<textarea
+            name="description"
+            [(ngModel)]="draft.description"
+          ></textarea>
+        </label>
+        <label
+          >Mulai (WIB)<input
+            type="datetime-local"
+            required
+            name="start"
+            [(ngModel)]="draft.startDate"
+        /></label>
+        <label
+          >Selesai (WIB)<input
+            type="datetime-local"
+            required
+            name="end"
+            [(ngModel)]="draft.endDate"
+        /></label>
+        <p class="wide">
+          Klik Buka di dasbor untuk mengunci draf. Peserta hanya dapat memilih
+          mulai waktu pembukaan hingga sebelum waktu selesai (WIB). Panitia
+          dapat menutup lebih awal.
+        </p>
+        <label
+          >Jumlah kursi<input
+            type="number"
+            min="1"
+            [max]="limit"
+            name="seats"
+            required
+            [(ngModel)]="draft.seats"
+        /></label>
+        <label
+          >Organisasi<input
+            required
+            name="organization"
+            [(ngModel)]="draft.organization"
+        /></label>
+        <label
+          >Tempat musyawarah<input name="venue" [(ngModel)]="draft.venue"
+        /></label>
+        <label
+          >Ketua panitia<input name="chair" [(ngModel)]="draft.chair"
+        /></label>
+        <h2>Komisariat dan delegasi</h2>
+        <label
+          >Nama komisariat<input
+            name="branchName"
+            [(ngModel)]="branchName" /></label
+        ><button type="button" (click)="addBranch()">Tambah komisariat</button>
+        <datalist id="branches">
+          @for (b of draft.branches; track b) {
+            <option [value]="b"></option>
           }
         </datalist>
-        <label
-          >Nama pemilih<input required name="voter" [(ngModel)]="voter.name"
-        /></label>
-        <button class="primary" [disabled]="busy || registration.invalid">
-          Daftarkan pemilih
+        <div class="actions wide">
+          @for (b of draft.branches; track b) {
+            <button
+              type="button"
+              (click)="draft.branches.splice($index, 1)"
+              [disabled]="inUse(b)"
+              [attr.aria-label]="'Hapus ' + b"
+            >
+              {{ b }} {{ inUse(b) ? '' : '×' }}
+            </button>
+          }
+        </div>
+      </div>
+      <div class="blockform" [class.off]="tab !== 2">
+        <div class="ribbon">
+          <div>
+            <small>VERIFIKASI CALON</small
+            ><strong>{{ verified }} dari {{ limit }} siap</strong>
+          </div>
+          <span>{{ candidates.length }} profil</span>
+        </div>
+        <progress [max]="limit || 1" [value]="verified"></progress>
+        <h2>Daftar calon</h2>
+        <p class="wide">
+          Peserta wajib memilih tepat {{ draft.requiredVotes }} dari
+          {{ limit }} calon. {{ verified }} profil lengkap dan terverifikasi.
+          @if (draft.kind !== 'CUSTOM') {
+            Lengkapi foto, nama, asal komisariat, visi dan misi sebelum membuka
+            pemilihan.
+          }
+        </p>
+        @if (
+          candidates.length > limit ||
+          draft.requiredVotes > limit ||
+          draft.seats > limit
+        ) {
+          <p role="alert">
+            Jumlah calon terlalu kecil untuk daftar, pilihan atau kursi saat
+            ini.
+          </p>
+        }
+        <div class="actions wide">
+          <button type="button" (click)="export(true, true)">
+            Templat Excel</button
+          ><button type="button" (click)="cf.click()" [disabled]="busy">
+            Impor Excel</button
+          ><input
+            hidden
+            #cf
+            type="file"
+            accept=".xlsx"
+            (change)="read(cf, true, review)"
+          /><button type="button" (click)="export(true)">Ekspor Excel</button>
+        </div>
+        <p>
+          NIA opsional dan harus unik jika diisi. Nomor identitas, NBM, dan
+          catatan tambahan hanya untuk panitia. Unggah foto dengan persetujuan
+          calon.
+        </p>
+        @for (c of candidates; track c; let n = $index) {
+          <details class="person">
+            <summary>
+              <b>{{ c.number }}</b>
+              <div>
+                <strong>{{ c.name || 'Calon baru' }}</strong
+                ><span>{{ c.branch || 'Asal komisariat belum diisi' }}</span>
+              </div>
+              <span [class.done]="c.verified && !missing(c)">{{
+                missing(c)
+                  ? 'Belum lengkap'
+                  : c.verified
+                    ? 'Terverifikasi'
+                    : 'Perlu verifikasi'
+              }}</span>
+            </summary>
+            <fieldset (input)="c.verified = false">
+              <label
+                >Nomor urut<input
+                  required
+                  min="1"
+                  type="number"
+                  name="num{{ n }}"
+                  [(ngModel)]="c.number"
+              /></label>
+              <label
+                >Nama calon {{ n + 1
+                }}<input required name="candidate{{ n }}" [(ngModel)]="c.name"
+              /></label>
+              <label
+                >NIA / identitas calon<input
+                  name="identity{{ n }}"
+                  [(ngModel)]="c.identityNumber"
+              /></label>
+              <label>NBM<input name="nbm{{ n }}" [(ngModel)]="c.nbm" /></label>
+              <label
+                >Komisariat<input
+                  list="branches"
+                  name="branch{{ n }}"
+                  [(ngModel)]="c.branch"
+              /></label>
+              <label
+                >Perguruan tinggi<input
+                  name="campus{{ n }}"
+                  [(ngModel)]="c.campus"
+              /></label>
+              <label
+                >Riwayat organisasi<textarea
+                  name="lead{{ n }}"
+                  [(ngModel)]="c.leadership"
+                ></textarea>
+              </label>
+              <label
+                >Perkaderan<textarea
+                  name="train{{ n }}"
+                  [(ngModel)]="c.training"
+                ></textarea>
+              </label>
+              <label class="wide upload"
+                >Foto calon · JPG, PNG atau WebP hingga 5 MB<input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  #photo
+                  [disabled]="busy"
+                  (change)="upload(c, photo)"
+              /></label>
+              @if (c.photoId) {
+                <img
+                  class="thumb"
+                  [portraitId]="c.photoId"
+                  alt="Foto calon"
+                /><button
+                  type="button"
+                  (click)="c.photoId = undefined; c.verified = false"
+                >
+                  Lepas foto
+                </button>
+              }
+              <label
+                >Visi<textarea
+                  maxlength="3000"
+                  rows="4"
+                  placeholder="Tuliskan visi calon"
+                  name="vision{{ n }}"
+                  [(ngModel)]="c.vision"
+                ></textarea>
+              </label>
+              <label
+                >Misi<textarea
+                  maxlength="3000"
+                  rows="4"
+                  placeholder="Tuliskan langkah untuk mencapai visi"
+                  name="mission{{ n }}"
+                  [(ngModel)]="c.mission"
+                ></textarea>
+              </label>
+              @for (info of c.additionalInfo; track info; let j = $index) {
+                <div class="actions wide">
+                  <label
+                    >Judul<input
+                      name="key{{ n }}-{{ j }}"
+                      [(ngModel)]="info.name"
+                      required
+                  /></label>
+                  <label
+                    >Isi<input
+                      name="value{{ n }}-{{ j }}"
+                      [(ngModel)]="info.value"
+                      required
+                  /></label>
+                  <button type="button" (click)="c.additionalInfo.splice(j, 1)">
+                    Hapus info
+                  </button>
+                </div>
+              }
+              <button
+                type="button"
+                (click)="c.additionalInfo.push({ name: '', value: '' })"
+              >
+                ＋ Info tambahan
+              </button>
+              <button type="button" class="danger" (click)="removeCandidate(n)">
+                Hapus kandidat
+              </button>
+            </fieldset>
+            @if (missing(c)) {
+              <p class="missing">Lengkapi {{ missing(c) }}.</p>
+            }
+            <label class="wide verify"
+              ><input
+                type="checkbox"
+                [disabled]="!!missing(c)"
+                name="verified{{ n }}"
+                [(ngModel)]="c.verified"
+              />
+              Data calon {{ c.number }} sudah diverifikasi panitia</label
+            >
+          </details>
+        }
+        <button
+          type="button"
+          (click)="addCandidate()"
+          [disabled]="candidates.length >= limit"
+        >
+          ＋ Tambah kandidat
         </button>
-      </form>
-      @for (v of voters; track v) {
-        <article>
-          {{ v.name }} <span>{{ v.identityNumber }}</span>
-        </article>
+      </div>
+      <div class="dock">
+        @if (tab === 1) {
+          <button type="button" (click)="switchTab(2)">
+            Lanjut ke calon →
+          </button>
+        } @else {
+          <button type="button" (click)="switchTab(1)">← Pengaturan</button>
+        }
+        <button
+          class="primary"
+          [disabled]="busy || poll.invalid || candidates.length > limit"
+        >
+          Simpan draf
+        </button>
+      </div>
+      @if (poll.invalid) {
+        <span
+          >Lengkapi nama, jadwal, jumlah dan nomor urut yang valid untuk
+          menyimpan.</span
+        >
       }
-      <section><a routerLink="/admin">Kembali ke dasbor →</a></section>
-    } @else {
-      <p>Simpan draf untuk mulai mendaftarkan pemilih.</p>
-    }
+    </form>
+    <div class="voterbox" [class.off]="tab !== 3">
+      @if (id) {
+        <form #reg="ngForm" (ngSubmit)="reg.valid && register()">
+          <div class="ribbon">
+            <div>
+              <small>AKSES PESERTA</small><strong>Tambah pemilih</strong>
+            </div>
+            <span>{{ voters.length }} terdaftar</span>
+          </div>
+          <p class="wide">
+            Gunakan identitas dan nama yang sama untuk kedua pemilihan. Kode
+            masuk berbeda untuk setiap pemilihan.
+          </p>
+          <label
+            >Nomor identitas<input
+              name="identity"
+              maxlength="80"
+              placeholder="Nomor identitas peserta"
+              required
+              [(ngModel)]="voter.identityNumber"
+          /></label>
+          <label
+            >Nama pemilih<input
+              name="voter"
+              maxlength="200"
+              placeholder="Nama lengkap"
+              required
+              [(ngModel)]="voter.name"
+          /></label>
+          <label
+            >Komisariat<input
+              list="branches"
+              name="delegasi"
+              placeholder="Pilih atau ketik komisariat"
+              [(ngModel)]="voter.branch"
+          /></label>
+          <button class="primary" [disabled]="busy || reg.invalid">
+            Buat akun pemilih
+          </button>
+        </form>
+        <h2>Daftar pemilih ({{ voters.length }})</h2>
+        <div class="actions wide">
+          <button type="button" (click)="export(false, true)">
+            Templat Excel</button
+          ><button type="button" (click)="vf.click()" [disabled]="busy">
+            Impor Excel</button
+          ><input
+            hidden
+            #vf
+            type="file"
+            accept=".xlsx"
+            (change)="read(vf, false, review)"
+          /><button type="button" (click)="export(false)">Ekspor Excel</button>
+        </div>
+        <p>Bagikan kode dan QR hanya kepada pemilik akun.</p>
+        <div class="actions">
+          <input
+            type="search"
+            aria-label="Cari pemilih"
+            placeholder="Cari nama atau identitas"
+            [(ngModel)]="search"
+          />
+          <select aria-label="Filter komisariat" [(ngModel)]="filterBranch">
+            <option value="">Semua komisariat</option>
+            @for (b of draft.branches; track b) {
+              <option>{{ b }}</option>
+            }</select
+          >{{ filtered.length }} pemilih
+        </div>
+        @for (v of filtered; track v._id) {
+          <article>
+            <div>
+              <b>{{ v.name }}</b><span
+                >{{ v.identityNumber }} · {{ v.branch }}</span
+              >
+            </div>
+            <button [disabled]="busy" (click)="showTicket(v, card)">
+              Kode & QR</button
+            ><button class="danger" [disabled]="busy" (click)="remove(v)">
+              Cabut
+            </button>
+          </article>
+        }
+        <dialog #card (close)="ticket = undefined; qr = ''">
+          <h2>{{ ticket?.name }}</h2>
+          <img [src]="qr" alt="Pindai untuk mengisi kode pribadi" /><strong>{{
+            ticket?.ticket
+          }}</strong>
+          <p>Masukkan nomor identitas Anda setelah memindai.</p>
+          <button (click)="card.close()">Tutup</button>
+        </dialog>
+        <section><a routerLink="/admin">Kembali ke dasbor →</a></section>
+      } @else {
+        <p>Simpan draf untuk mulai mendaftarkan pemilih.</p>
+        <button class="primary" (click)="switchTab(1)">
+          Kembali ke pengaturan
+        </button>
+      }
+    </div>
+    <dialog #review>
+      <h2>Impor {{ preview.length }} {{ importType }}</h2>
+      <p>Pratinjau maksimal lima baris. Data akan ditambahkan ke daftar.</p>
+      @for (row of preview.slice(0, 5); track row) {
+        <p>{{ row.slice(0, 3).join(' · ') }}</p>
+      }
+      <button (click)="review.close()">Batal</button
+      ><button class="primary" (click)="applyImport(review)">
+        Konfirmasi impor
+      </button>
+    </dialog>
   }
 </main>

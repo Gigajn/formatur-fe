@@ -1,0 +1,44 @@
+.stage article {
+  font-size: 1.35rem;
+}
+.stage span {
+  font-size: 1rem;
+}
+.signature p {
+  margin-top: 72px;
+}
+article .title {
+  min-width: min(160px, 100%);
+}
+@media print {
+  header,
+  aside,
+  .actions,
+  dialog {
+    display: none !important;
+  }
+  :host,
+  main,
+  article {
+    background: white !important;
+    box-shadow: none;
+    animation: none;
+  }
+  article {
+    break-inside: avoid;
+    margin: 0;
+    padding: 6px;
+    border: none;
+    border-bottom: 1px solid #ddd;
+    border-radius: 0;
+  }
+  .signature {
+    break-inside: avoid;
+  }
+  progress {
+    display: none;
+  }
+  main {
+    padding: 0;
+  }
+}

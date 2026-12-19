@@ -13,18 +13,25 @@ export class AuthService {
   private userRole: string | null = null; // Role sementara untuk frontend
   private accessCode: string | null = null; // AccessCode sementara untuk frontend
 
-  constructor(private http: HttpClient, private cookieService: CookieService) {}
+  constructor(
+    private http: HttpClient,
+    private cookieService: CookieService,
+  ) {}
 
   login(username: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, { identityNumber: username, password: password, accessCode: password });
+    return this.http.post(`${this.apiUrl}/login`, {
+      identityNumber: username,
+      password: password,
+      accessCode: password,
+    });
   }
 
   setAuthToken(token: string): void {
-    this.cookieService.set('authToken', token, 1, '/'); // Cookie expires in 1 day
+    sessionStorage.setItem('authToken', token);
   }
 
-  getAuthToken(): string  {
-    const token = this.cookieService.get('authToken');
+  getAuthToken(): string {
+    const token = sessionStorage.getItem('authToken') || '';
     return token;
   }
 
@@ -41,20 +48,25 @@ export class AuthService {
   }
 
   setAccessCode(accessCode: string): void {
-    this.cookieService.set('accessCode', accessCode, 1, '/');
+    sessionStorage.setItem('accessCode', accessCode);
   }
 
   getAccessCode(): string | null {
-    const accessCode = this.cookieService.get('accessCode');
+    const accessCode = sessionStorage.getItem('accessCode');
     return accessCode || null;
   }
 
   logout(): void {
+    sessionStorage.removeItem('accessCode');
+    sessionStorage.removeItem('authToken');
     this.cookieService.delete('authToken', '/');
     this.cookieService.delete('accessCode', '/');
     this.userRole = null;
   }
-  getRoleFromBackend(): Observable<{ success: boolean; data: { role: string; name: string } }> {
+  getRoleFromBackend(): Observable<{
+    success: boolean;
+    data: { role: string; name: string };
+  }> {
     const token = this.getAuthToken();
 
     // Pastikan token tersedia sebelum memanggil API
@@ -62,14 +74,13 @@ export class AuthService {
       throw new Error('No auth token found. User not authenticated.');
     }
 
-    return this.http.get<{ success: boolean; data: { role: string; name: string } }>(
-      `${this.apiUrl}/user-role`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`, // Kirim token JWT di header
-        },
-      }
-    );
+    return this.http.get<{
+      success: boolean;
+      data: { role: string; name: string };
+    }>(`${this.apiUrl}/user-role`, {
+      headers: {
+        Authorization: `Bearer ${token}`, // Kirim token JWT di header
+      },
+    });
   }
-
 }

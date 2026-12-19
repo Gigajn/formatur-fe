@@ -1,4 +1,16 @@
-<main>
+<main [class.still]="paused">
+  <div class="lights" aria-hidden="true">
+    @for (n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track n) {
+      <i
+        [style.left.%]="n * 8 - 3"
+        [style.animation-delay.s]="-n * 1.7"
+        [style.animation-duration.s]="10 + (n % 5) * 2"
+      ></i>
+    }
+  </div>
+  <button class="motion" type="button" (click)="paused = !paused">
+    {{ paused ? 'Putar animasi' : 'Jeda animasi' }}
+  </button>
   <div class="sun" aria-hidden="true"></div>
   <section>
     <p class="eyebrow">Musycab XXI · Yogyakarta</p>
@@ -33,24 +45,47 @@
   </section>
   <form #login="ngForm" (ngSubmit)="login.valid && onLogin()">
     <img
-      src="imm.webp"
+      src="musycab.svg"
       alt="Musycab XXI PC IMM Djazman Al-Kindi Kota Yogyakarta 2026"
-      width="2103"
-      height="837"
+      width="1800"
+      height="900"
     />
-    <h2>Masuk ke Formatur</h2>
-    <p>Gunakan identitas yang terdaftar di panitia.</p>
+    <h2>Masuk ke pemilihan</h2>
+    <p>Gunakan akun yang terdaftar di panitia.</p>
     <label for="identity">Nomor identitas</label>
-    <input
-      id="identity"
-      name="identity"
-      autocomplete="username"
-      required
-      [(ngModel)]="username"
-      placeholder="Masukkan nomor identitas"
-    />
-    <label for="password">Kode akses atau kata sandi</label>
+    <div class="identity">
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        aria-hidden="true"
+        stroke="currentColor"
+        stroke-width="1.7"
+        fill="none"
+      >
+        <circle cx="12" cy="7" r="4" />
+        <path d="M4 21v-2a8 6 0 0 1 16 0v2" /></svg
+      ><input
+        id="identity"
+        name="identity"
+        autocomplete="username"
+        required
+        [(ngModel)]="username"
+        placeholder="Nomor identitas"
+      />
+    </div>
+    <label for="password">Kode pribadi atau kata sandi</label>
     <div class="password">
+      <svg
+        viewBox="0 0 24 24"
+        width="20"
+        aria-hidden="true"
+        stroke="currentColor"
+        stroke-width="1.7"
+        fill="none"
+      >
+        <rect x="4" y="10" width="16" height="12" rx="3" />
+        <path d="M7 10V7a5 5 0 1 1 10 0v3M12 14v4" />
+      </svg>
       <input
         id="password"
         name="password"
@@ -58,7 +93,7 @@
         required
         autocomplete="current-password"
         [(ngModel)]="password"
-        placeholder="Kode akses atau kata sandi"
+        placeholder="Kode atau sandi"
       />
       <button
         type="button"
@@ -89,8 +124,8 @@
       {{ isLoading ? 'Memeriksa…' : 'Masuk →' }}
     </button>
     <p class="help">
-      Pemilih menggunakan kode akses dari panitia. Admin menggunakan kata sandi
-      akun.
+      Pemilih menggunakan kode pribadi dari panitia. Admin menggunakan kata
+      sandi akun.
     </p>
   </form>
 </main>

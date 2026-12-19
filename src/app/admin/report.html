@@ -1,0 +1,97 @@
+<header>
+  <nav>
+    <img class="brand" src="musycab.svg" alt="Musycab XXI" /><a
+      routerLink="/admin"
+      >← Dasbor</a
+    >
+    <button (click)="refresh()" [disabled]="busy">Perbarui</button
+    ><button (click)="paused=!paused">
+      {{paused?'Lanjutkan':'Jeda'}} pembaruan</button
+    ><button (click)="stage=!stage">
+      {{stage?'Kembali':'Mode proyektor'}}
+    </button>
+  </nav>
+</header>
+<main [class.stage]="stage">
+  @if(error){
+  <p role="alert">{{error}}</p>
+  } @if(poll;as p){
+  <section>
+    <div>
+      <small>{{p.organization}} · KHUSUS ADMIN</small>
+      <h1>{{p.name}}</h1>
+      <h2>
+        {{p.status==='COMPLETED'?'Berita acara hasil
+        pemilihan':p.status==='PENDING'?'Draf pemilihan':'Rekap sementara'}}
+      </h2>
+      <p>
+        {{p.startDate|date:'dd/MM/yyyy HH:mm':'+0700'}} –
+        {{p.endDate|date:'dd/MM/yyyy HH:mm':'+0700'}} WIB · {{p.venue}}
+      </p>
+      <p>
+        {{p.participants}} dari {{p.voters.length}} pemilih ·
+        {{p.requiredVotes}} pilihan · {{p.seats}} kursi
+      </p>
+      <span
+        >Diperbarui {{updated|date:'HH:mm:ss':'+0700'}} WIB ·
+        {{paused?'Dijeda':'Interval 15 detik'}}</span
+      >
+    </div>
+    @if(!stage){
+    <div class="actions">
+      <button (click)="excel()">Excel</button
+      ><button class="primary" (click)="print()">Cetak / Simpan PDF</button>
+    </div>
+    }
+  </section>
+  @for(c of rows;track c.number){
+  <article>
+    <b>{{c.rank}}</b>
+    <div class="title">
+      <strong>{{c.number}} · {{c.name}}</strong><span>{{c.branch}}</span
+      ><progress [value]="c.voteCount" [max]="p.participants||1"></progress>
+    </div>
+    <b>{{c.voteCount}} suara</b><span>{{c.label}}</span>
+  </article>
+  } @if(p.status==='COMPLETED'){
+  <section class="signature">
+    <div>
+      Ketua panitia
+      <p>{{p.chair||'________________'}}</p>
+    </div>
+    <div>
+      Saksi
+      <p>________________</p>
+    </div>
+  </section>
+  } @if(!stage){
+  <aside>
+    <section>
+      <h2>Daftar hadir · {{matches.length}}</h2>
+      <input
+        type="search"
+        placeholder="Nama atau komisariat"
+        aria-label="Cari pemilih"
+        [(ngModel)]="query"
+      />
+    </section>
+    @for(v of matches;track $index){
+    <article>
+      <strong>{{v.name}}</strong><span>{{v.branch}}</span>{{v.hasVoted?'Sudah
+      memilih':'Belum memilih'}} @if(v.ticket&&!v.hasVoted){<button
+        (click)="show(v,card)"
+      >
+        Kode & QR</button
+      >}
+    </article>
+    }
+  </aside>
+  }
+  <dialog #card (close)="ticket=undefined;qr=''">
+    <h2>{{ticket?.name}}</h2>
+    <img [src]="qr" alt="Kode akses pribadi" />
+    <p>{{ticket?.ticket}}</p>
+    <button (click)="card.close()">Tutup</button>
+  </dialog>
+  }
+</main>

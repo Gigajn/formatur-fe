@@ -161,3 +161,53 @@ p {
     width: 100%;
   }
 }
+.filter {
+  margin: 22px 0;
+}
+.filter input {
+  flex: 1 1 250px;
+  min-width: 0;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid #dfc6c3;
+}
+.filter button[aria-pressed='true'] {
+  background: var(--wine);
+  color: white;
+}
+.counter {
+  flex: 1;
+}
+progress {
+  accent-color: var(--red);
+  width: 100%;
+  height: 8px;
+  display: block;
+  margin-top: 6px;
+}
+.chosen {
+  background: linear-gradient(165deg, #fff, #ffede6);
+}
+.grid-list article {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+article span {
+  margin-bottom: auto;
+  color: #73545a;
+}
+.grid-list .portrait {
+  width: 108px;
+  height: 108px;
+  outline: 4px solid white;
+  box-shadow: 0 5px 20px #6e19231a;
+}
+@media (max-width: 550px) {
+  .filter button {
+    flex: 1;
+  }
+  .grid-list {
+    gap: 22px;
+  }
+}

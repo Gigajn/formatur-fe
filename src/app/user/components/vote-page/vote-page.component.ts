@@ -1,3 +1,4 @@
+import { Portrait } from '../../../core/services/operations';
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -8,6 +9,7 @@ import { AuthService } from '../../../core/services/auth.service';
 @Component({
   selector: 'app-vote-page',
   standalone: true,
+  imports: [Portrait],
   templateUrl: './vote-page.component.html',
   styleUrls: ['../../../core/components/ballot.scss'],
 })
@@ -18,10 +20,33 @@ export class VotePageComponent {
   private router = inject(Router);
   poll: any;
   detail: any;
+  query = '';
+  onlySelected = false;
+  get visible() {
+    return (this.poll?.candidates || []).filter(
+      (c: any) =>
+        (!this.onlySelected || this.selected.includes(c._id)) &&
+        [c.name, c.branch, c.number]
+          .join(' ')
+          .toLowerCase()
+          .includes(this.query.trim().toLowerCase()),
+    );
+  }
   selected: string[] = [];
   busy = false;
   error = '';
 
+  timer?: number;
+  schedule(value: string) {
+    return new Date(value).toLocaleString('id-ID', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Jakarta',
+    });
+  }
+  ngOnDestroy() {
+    window.clearTimeout(this.timer);
+  }
   ngOnInit() {
     this.load();
   }
@@ -35,8 +60,33 @@ export class VotePageComponent {
         this.api.getElectionData(code, this.auth.getAuthToken()),
       );
       this.poll = data;
-      if (data.hasVoted || data.status === 'COMPLETED')
-        await this.router.navigate(['/election-result', data._id]);
+      this.ngOnDestroy();
+      if (
+        !data.hasVoted &&
+        data.status === 'ONGOING' &&
+        Date.parse(data.endDate) - Date.parse(data.serverTime) < 2147483647
+      ) {
+        this.timer = window.setTimeout(
+          () => {
+            this.poll = {
+              ...data,
+              status: 'COMPLETED',
+              candidates: [],
+              hasVoted: this.poll.hasVoted,
+            };
+            this.detail = null;
+            this.selected = [];
+            document
+              .querySelectorAll('dialog[open]')
+              .forEach((d) => (d as HTMLDialogElement).close());
+          },
+          Math.min(
+            2147483647,
+            Date.parse(data.endDate) - Date.parse(data.serverTime),
+          ),
+        );
+      }
+      if (data.hasVoted || data.status === 'COMPLETED') this.selected = [];
     } catch {
       this.error = 'Gagal memuat pemilihan. Coba lagi atau masuk kembali.';
     } finally {
@@ -61,7 +111,10 @@ export class VotePageComponent {
           this.auth.getAuthToken(),
         ),
       );
-      await this.router.navigate(['/election-result', this.poll._id]);
+      this.ngOnDestroy();
+      this.poll = { ...this.poll, hasVoted: true, candidates: [] };
+      this.selected = [];
+      this.detail = null;
     } catch (err: any) {
       if (err.status === 409) await this.load();
       else

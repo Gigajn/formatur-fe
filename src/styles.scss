@@ -58,3 +58,102 @@ header :focus-visible {
     scroll-behavior: auto !important;
   }
 }
+nav img {
+  background: transparent;
+  height: auto;
+}
+dialog {
+  margin: auto;
+  max-height: 88dvh;
+  max-width: min(94vw, 680px);
+  padding: 20px;
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  backdrop-filter: blur(4px);
+  background: #30000a88;
+}
+main,
+article,
+form,
+label,
+fieldset,
+article > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+dialog p {
+  white-space: pre-line;
+}
+app-login {
+  .identity,
+  .password {
+    position: relative;
+  }
+  .identity svg,
+  .password > svg {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #925662;
+    pointer-events: none;
+  }
+  input#identity,
+  input#password {
+    padding-left: 46px;
+  }
+  form img {
+    border-radius: 16px;
+  }
+}
+app-admin-dashboard,
+app-manage-elections {
+  label {
+    font-weight: 650;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  form :is(input:not([type='checkbox']), textarea, select) {
+    font: 500 16px/1.55 var(--font);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #fffdfc;
+    border: 1px solid #dfd2d2;
+    transition: 0.18s;
+  }
+  form :is(input, textarea, select):focus {
+    outline: 0;
+    border-color: #b72940;
+    box-shadow: 0 0 0 4px #ad193216;
+  }
+  form :is(input, textarea).ng-touched.ng-invalid {
+    border-color: #bf2330;
+    background: #fff6f4;
+  }
+  button:not(:disabled):hover,
+  a:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px #7b1e2012;
+  }
+  .primary {
+    box-shadow: 0 5px 16px #9b15262e;
+  }
+}
+body header:has(img[src='musycab.svg']) {
+  background: linear-gradient(100deg, #fff7eced, #fffdfbde 45%, #ffefecf5);
+  border-top: 4px solid var(--red);
+  border-bottom: 1px solid #78112b14;
+  box-shadow: 0 5px 25px #65071f08;
+}
+body header nav:has(img[src='musycab.svg']) :is(button, .profile, small) {
+  color: var(--wine);
+}
+body header nav:has(img[src='musycab.svg']) button:is(.selected, :hover) {
+  background: #f7e2df;
+  color: var(--red);
+}
+body header nav:has(img[src='musycab.svg']) :focus-visible {
+  outline-color: var(--red);
+}
