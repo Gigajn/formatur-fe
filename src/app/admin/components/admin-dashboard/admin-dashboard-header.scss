@@ -18,6 +18,10 @@
   white-space: nowrap;
   padding-inline: 10px;
 }
+.dashboard-header .admin-navigation > button.selected {
+  background: #f7e2df;
+  color: var(--wine);
+}
 .admin-navigation .profile {
   max-width: 180px;
   overflow: hidden;
@@ -62,6 +66,7 @@
   }
   .admin-navigation.open {
     display: grid;
+    justify-content: stretch;
   }
   .admin-navigation > button {
     justify-content: flex-start;
