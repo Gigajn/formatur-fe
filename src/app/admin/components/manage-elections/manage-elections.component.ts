@@ -8,18 +8,11 @@ import { Operations, Portrait } from '../../../core/services/operations';
 
 interface Candidate {
   name: string;
-  identityNumber?: string;
   vision?: string;
   mission?: string;
   number: number;
-  nbm?: string;
   branch?: string;
-  campus?: string;
-  leadership?: string;
-  training?: string;
-  verified: boolean;
   photoId?: string;
-  additionalInfo: { name: string; value: string }[];
 }
 interface Voter {
   _id?: string;
@@ -86,17 +79,8 @@ export class ManageElectionsComponent {
           : Math.max(1, this.candidates.length);
     d.seats = d.requiredVotes = d.kind === 'FORMATION' ? 12 : 1;
   }
-  get verified() {
-    return this.candidates.filter(
-      (c) =>
-        c.verified &&
-        (this.draft.kind === 'CUSTOM' ||
-          (c.photoId &&
-            c.name.trim() &&
-            c.branch?.trim() &&
-            c.vision?.trim() &&
-            c.mission?.trim())),
-    ).length;
+  get completeCount() {
+    return this.candidates.filter((c) => !this.missing(c)).length;
   }
   draft = {
     kind: 'CHAIR',
@@ -115,7 +99,6 @@ export class ManageElectionsComponent {
   };
   candidates: Candidate[] = [];
   voters: Voter[] = [];
-  branchName = '';
   filterBranch = '';
   search = '';
   importType = '';
@@ -209,12 +192,7 @@ export class ManageElectionsComponent {
           startDate: this.localDate(startDate),
           endDate: this.localDate(endDate),
         };
-        this.candidates = row.candidates.map((c: Candidate) => ({
-          ...c,
-          additionalInfo: Array.isArray(c.additionalInfo)
-            ? c.additionalInfo
-            : [],
-        }));
+        this.candidates = row.candidates;
         this.voters = row.voters;
       } else {
         this.preset();
@@ -263,14 +241,14 @@ export class ManageElectionsComponent {
       }
     });
   }
-  addBranch() {
-    const name = this.branchName.trim();
-    if (name && !this.draft.branches.includes(name))
-      this.draft.branches.push(name);
-    this.branchName = '';
+  previewLabel(row: string[]) {
+    return row
+      .slice(0, this.importType === 'calon' ? 2 : 3)
+      .filter(Boolean)
+      .join(' · ');
   }
-  inUse(name: string) {
-    return [...this.voters, ...this.candidates].some((x) => x.branch === name);
+  private nextNumber() {
+    return 1 + Math.max(0, ...this.candidates.map((c) => c.number));
   }
   addCandidate() {
     setTimeout(() => {
@@ -285,9 +263,7 @@ export class ManageElectionsComponent {
 
     this.candidates.push({
       name: '',
-      verified: false,
-      number: 1 + Math.max(0, ...this.candidates.map((x) => x.number || 0)),
-      additionalInfo: [],
+      number: this.nextNumber(),
     });
   }
   upload(c: Candidate, field: HTMLInputElement) {
@@ -296,7 +272,6 @@ export class ManageElectionsComponent {
     if (!file) return;
     this.run(async () => {
       c.photoId = await this.ops.upload(file);
-      c.verified = false;
       this.notice = 'Foto siap. Simpan draf untuk menerapkan perubahan.';
     });
   }
@@ -348,14 +323,8 @@ export class ManageElectionsComponent {
       const x = await import('../../excel');
       const rows = candidate
         ? this.candidates.map((c) => [
-            c.number,
             c.name,
-            c.identityNumber || '',
-            c.nbm || '',
             c.branch || '',
-            c.campus || '',
-            c.leadership || '',
-            c.training || '',
             c.vision || '',
             c.mission || '',
           ])
@@ -374,22 +343,21 @@ export class ManageElectionsComponent {
     this.run(async () => {
       const rows = await (await import('../../excel')).parse(file, candidate);
       const ids = new Set(
-        (candidate ? this.candidates : this.voters).map((c) =>
-          (
-            c.identityNumber?.trim() ||
-            c.name.trim() + '|' + (c.branch || '').trim()
-          ).toUpperCase(),
-        ),
+        candidate
+          ? this.candidates.map((c) =>
+              (c.name.trim() + '|' + (c.branch || '').trim()).toUpperCase(),
+            )
+          : this.voters.map((v) => v.identityNumber.trim().toUpperCase()),
       );
-      const numbers = new Set(this.candidates.map((c) => c.number));
-      for (const row of rows) {
-        const id = (
-          row[candidate ? 2 : 0] || row[1] + '|' + row[4]
-        ).toUpperCase();
-        if (ids.has(id) || (candidate && numbers.has(Number(row[0]))))
-          throw Error('Duplikasi identitas atau nomor urut untuk ' + row[1]);
-        ids.add(id);
-        numbers.add(Number(row[0]));
+      for (const [first, second] of rows) {
+        const key = (candidate ? first + '|' + second : first).toUpperCase();
+        if (ids.has(key))
+          throw Error(
+            candidate
+              ? 'Nama dan komisariat calon ganda untuk ' + first
+              : 'Identitas pemilih ganda untuk ' + second,
+          );
+        ids.add(key);
       }
       this.preview = rows;
       this.importType = candidate ? 'calon' : 'pemilih';
@@ -414,37 +382,18 @@ export class ManageElectionsComponent {
               this.limit +
               ' calon. Ubah jumlah calon terlebih dahulu.',
           );
-        for (const [
-          n,
-          name,
-          identityNumber,
-          nbm,
-          branch,
-          campus,
-          leadership,
-          training,
-          vision,
-          mission,
-        ] of this.preview) {
-          if (branch && !this.draft.branches.includes(branch))
-            this.draft.branches.push(branch);
+        let number = this.nextNumber();
+        for (const [name, branch, vision, mission] of this.preview) {
           this.candidates.push({
-            number: Number(n),
+            number: number++,
             name,
-            identityNumber,
-            nbm,
             branch,
-            campus,
-            leadership,
-            training,
             vision,
             mission,
-            verified: false,
-            additionalInfo: [],
           });
         }
         this.notice =
-          'Calon ditambahkan ke formulir. Verifikasi lalu simpan draf.';
+          'Calon ditambahkan ke formulir. Unggah foto lalu simpan draf.';
       }
       this.preview = [];
     });

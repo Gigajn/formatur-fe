@@ -141,43 +141,20 @@
         <label
           >Ketua panitia<input name="chair" [(ngModel)]="draft.chair"
         /></label>
-        <h2>Komisariat dan delegasi</h2>
-        <label
-          >Nama komisariat<input
-            name="branchName"
-            [(ngModel)]="branchName" /></label
-        ><button type="button" (click)="addBranch()">Tambah komisariat</button>
-        <datalist id="branches">
-          @for (b of draft.branches; track b) {
-            <option [value]="b"></option>
-          }
-        </datalist>
-        <div class="actions wide">
-          @for (b of draft.branches; track b) {
-            <button
-              type="button"
-              (click)="draft.branches.splice($index, 1)"
-              [disabled]="inUse(b)"
-              [attr.aria-label]="'Hapus ' + b"
-            >
-              {{ b }} {{ inUse(b) ? '' : '×' }}
-            </button>
-          }
-        </div>
       </div>
       <div class="blockform" [class.off]="tab !== 2">
         <div class="ribbon">
           <div>
-            <small>VERIFIKASI CALON</small
-            ><strong>{{ verified }} dari {{ limit }} siap</strong>
+            <small>KELENGKAPAN PROFIL</small
+            ><strong>{{ completeCount }} dari {{ limit }} siap</strong>
           </div>
           <span>{{ candidates.length }} profil</span>
         </div>
-        <progress [max]="limit || 1" [value]="verified"></progress>
+        <progress [max]="limit || 1" [value]="completeCount"></progress>
         <h2>Daftar calon</h2>
         <p class="wide">
           Peserta wajib memilih tepat {{ draft.requiredVotes }} dari
-          {{ limit }} calon. {{ verified }} profil lengkap dan terverifikasi.
+          {{ limit }} calon. {{ completeCount }} profil lengkap.
           @if (draft.kind !== 'CUSTOM') {
             Lengkapi foto, nama, asal komisariat, visi dan misi sebelum membuka
             pemilihan.
@@ -207,68 +184,23 @@
           /><button type="button" (click)="export(true)">Ekspor Excel</button>
         </div>
         <p>
-          NIA opsional dan harus unik jika diisi. Nomor identitas, NBM, dan
-          catatan tambahan hanya untuk panitia. Unggah foto dengan persetujuan
-          calon.
+          Nomor urut dibuat otomatis. Unggah foto setiap calon dengan
+          persetujuannya setelah impor.
         </p>
         @for (c of candidates; track c; let n = $index) {
           <details class="person">
             <summary>
               <b>{{ c.number }}</b>
               <div>
-                <strong>{{ c.name || 'Calon baru' }}</strong
-                ><span>{{ c.branch || 'Asal komisariat belum diisi' }}</span>
+                <strong>{{ c.name || 'Calon baru' }}</strong><span>{{
+                  c.branch || 'Asal komisariat belum diisi'
+                }}</span>
               </div>
-              <span [class.done]="c.verified && !missing(c)">{{
-                missing(c)
-                  ? 'Belum lengkap'
-                  : c.verified
-                    ? 'Terverifikasi'
-                    : 'Perlu verifikasi'
+              <span [class.done]="!missing(c)">{{
+                missing(c) ? 'Belum lengkap' : 'Lengkap'
               }}</span>
             </summary>
-            <fieldset (input)="c.verified = false">
-              <label
-                >Nomor urut<input
-                  required
-                  min="1"
-                  type="number"
-                  name="num{{ n }}"
-                  [(ngModel)]="c.number"
-              /></label>
-              <label
-                >Nama calon {{ n + 1
-                }}<input required name="candidate{{ n }}" [(ngModel)]="c.name"
-              /></label>
-              <label
-                >NIA / identitas calon<input
-                  name="identity{{ n }}"
-                  [(ngModel)]="c.identityNumber"
-              /></label>
-              <label>NBM<input name="nbm{{ n }}" [(ngModel)]="c.nbm" /></label>
-              <label
-                >Komisariat<input
-                  list="branches"
-                  name="branch{{ n }}"
-                  [(ngModel)]="c.branch"
-              /></label>
-              <label
-                >Perguruan tinggi<input
-                  name="campus{{ n }}"
-                  [(ngModel)]="c.campus"
-              /></label>
-              <label
-                >Riwayat organisasi<textarea
-                  name="lead{{ n }}"
-                  [(ngModel)]="c.leadership"
-                ></textarea>
-              </label>
-              <label
-                >Perkaderan<textarea
-                  name="train{{ n }}"
-                  [(ngModel)]="c.training"
-                ></textarea>
-              </label>
+            <fieldset>
               <label class="wide upload"
                 >Foto calon · JPG, PNG atau WebP hingga 5 MB<input
                   type="file"
@@ -282,13 +214,24 @@
                   class="thumb"
                   [portraitId]="c.photoId"
                   alt="Foto calon"
-                /><button
-                  type="button"
-                  (click)="c.photoId = undefined; c.verified = false"
-                >
+                /><button type="button" (click)="c.photoId = undefined">
                   Lepas foto
                 </button>
               }
+              <label
+                >Nama calon {{ c.number
+                }}<input
+                  required
+                  maxlength="200"
+                  name="candidate{{ n }}"
+                  [(ngModel)]="c.name"
+              /></label>
+              <label
+                >Asal komisariat (komsat)<input
+                  maxlength="200"
+                  name="branch{{ n }}"
+                  [(ngModel)]="c.branch"
+              /></label>
               <label
                 >Visi<textarea
                   maxlength="3000"
@@ -307,31 +250,6 @@
                   [(ngModel)]="c.mission"
                 ></textarea>
               </label>
-              @for (info of c.additionalInfo; track info; let j = $index) {
-                <div class="actions wide">
-                  <label
-                    >Judul<input
-                      name="key{{ n }}-{{ j }}"
-                      [(ngModel)]="info.name"
-                      required
-                  /></label>
-                  <label
-                    >Isi<input
-                      name="value{{ n }}-{{ j }}"
-                      [(ngModel)]="info.value"
-                      required
-                  /></label>
-                  <button type="button" (click)="c.additionalInfo.splice(j, 1)">
-                    Hapus info
-                  </button>
-                </div>
-              }
-              <button
-                type="button"
-                (click)="c.additionalInfo.push({ name: '', value: '' })"
-              >
-                ＋ Info tambahan
-              </button>
               <button type="button" class="danger" (click)="removeCandidate(n)">
                 Hapus kandidat
               </button>
@@ -339,15 +257,6 @@
             @if (missing(c)) {
               <p class="missing">Lengkapi {{ missing(c) }}.</p>
             }
-            <label class="wide verify"
-              ><input
-                type="checkbox"
-                [disabled]="!!missing(c)"
-                name="verified{{ n }}"
-                [(ngModel)]="c.verified"
-              />
-              Data calon {{ c.number }} sudah diverifikasi panitia</label
-            >
           </details>
         }
         <button
@@ -410,10 +319,10 @@
               [(ngModel)]="voter.name"
           /></label>
           <label
-            >Komisariat<input
-              list="branches"
+            >Komisariat (opsional)<input
+              maxlength="200"
               name="delegasi"
-              placeholder="Pilih atau ketik komisariat"
+              placeholder="Boleh dikosongkan"
               [(ngModel)]="voter.branch"
           /></label>
           <button class="primary" [disabled]="busy || reg.invalid">
@@ -453,7 +362,8 @@
           <article>
             <div>
               <b>{{ v.name }}</b><span
-                >{{ v.identityNumber }} · {{ v.branch }}</span
+                >{{ v.identityNumber
+                }}{{ v.branch ? ' · ' + v.branch : '' }}</span
               >
             </div>
             <button [disabled]="busy" (click)="showTicket(v, card)">
@@ -483,7 +393,7 @@
       <h2>Impor {{ preview.length }} {{ importType }}</h2>
       <p>Pratinjau maksimal lima baris. Data akan ditambahkan ke daftar.</p>
       @for (row of preview.slice(0, 5); track row) {
-        <p>{{ row.slice(0, 3).join(' · ') }}</p>
+        <p>{{ previewLabel(row) }}</p>
       }
       <button (click)="review.close()">Batal</button
       ><button class="primary" (click)="applyImport(review)">

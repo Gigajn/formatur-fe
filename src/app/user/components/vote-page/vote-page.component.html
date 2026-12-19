@@ -148,15 +148,11 @@
           />
         }
         <h2>{{ detail.name }}</h2>
-        <p>{{ detail.branch }} {{ detail.campus }}</p>
+        <p>{{ detail.branch }}</p>
         <b>Visi</b>
         <p>{{ detail.vision || 'Belum tersedia' }}</p>
         <b>Misi</b>
         <p>{{ detail.mission || 'Belum tersedia' }}</p>
-        <b>Riwayat organisasi</b>
-        <p>{{ detail.leadership || 'Belum tersedia' }}</p>
-        <b>Perkaderan</b>
-        <p>{{ detail.training || 'Belum tersedia' }}</p>
       }
       <button (click)="profile.close()">Tutup</button>
     </dialog>
