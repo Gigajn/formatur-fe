@@ -162,7 +162,7 @@ input::placeholder {
   main {
     grid-template-columns: minmax(0, 470px);
     gap: 14px;
-    padding: 22px 6% 54px;
+    padding: 22px 6%;
   }
   section {
     padding: 0;
@@ -193,9 +193,6 @@ input::placeholder {
     margin-bottom: 8px;
   }
 }
-.sun {
-  animation: drift 22s ease-in-out infinite alternate;
-}
 .lights {
   position: absolute;
   inset: 0;
@@ -218,7 +215,7 @@ input::placeholder {
     0 50%,
     39% 39%
   );
-  animation: rise linear infinite;
+  animation: rise ease-out both;
 }
 @keyframes rise {
   0% {
@@ -234,32 +231,8 @@ input::placeholder {
     opacity: 0;
   }
 }
-.motion {
-  position: absolute;
-  z-index: 2;
-  right: 16px;
-  bottom: 4px;
-  color: #ffebca;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 0 10px;
-}
-.still * {
-  animation-play-state: paused !important;
-}
-.still form,
-.still section,
-.still section svg {
-  animation: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion {
-    display: none;
-  }
-}
 @media (max-width: 820px) {
   main {
-    padding-bottom: 54px;
     align-content: center;
   }
   section svg {

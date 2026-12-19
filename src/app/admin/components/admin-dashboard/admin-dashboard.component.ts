@@ -17,10 +17,20 @@ import { AuthService } from '../../../core/services/auth.service';
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './admin-dashboard.component.html',
-  styleUrls: ['./admin-dashboard.component.scss'],
+  styleUrls: [
+    './admin-dashboard.component.scss',
+    './admin-dashboard-header.scss',
+  ],
 })
 export class AdminDashboardComponent {
   private ops = inject(Operations);
+  menuOpen = false;
+
+  closeMenu(toggle: HTMLButtonElement) {
+    if (!this.menuOpen) return;
+    this.menuOpen = false;
+    toggle.focus();
+  }
   history: { time: string; actor: string; action: string; election: string }[] =
     [];
   current = '';

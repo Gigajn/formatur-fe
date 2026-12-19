@@ -16,7 +16,6 @@ export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
   reveal = false;
-  paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   constructor() {
     inject(ActivatedRoute)
       .fragment.pipe(takeUntilDestroyed())

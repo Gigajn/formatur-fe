@@ -1,5 +1,5 @@
-<header>
-  <nav>
+<header class="dashboard-header" (keydown.escape)="closeMenu(menuToggle)">
+  <nav aria-label="Navigasi admin">
     <img
       class="brand"
       src="musycab.svg"
@@ -7,16 +7,58 @@
       height="900"
       alt="Musycab XXI IMM Djazman Al-Kindi"
     />
-    <button [class.selected]="!team" (click)="load(false)">Pemilihan</button>
-    @if (profile.role === 'SUPERADMIN') {
-      <button [class.selected]="team" (click)="load(true)">Tim admin</button>
-    }
-    <span class="profile"
-      >{{ profile.name }}<small>{{ profile.role }}</small></span
+    <button
+      #menuToggle
+      type="button"
+      class="menu-toggle"
+      [attr.aria-expanded]="menuOpen"
+      aria-controls="admin-navigation"
+      (click)="menuOpen = !menuOpen"
     >
-    <button (click)="audit(log)">Riwayat</button
-    ><button (click)="secret.showModal()">Ubah sandi</button>
-    <button (click)="logout()">Keluar ↗</button>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path
+          [attr.d]="
+            menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16'
+          "
+        />
+      </svg>
+      Menu
+    </button>
+    <div id="admin-navigation" class="admin-navigation" [class.open]="menuOpen">
+      <button
+        [class.selected]="!team"
+        [attr.aria-pressed]="!team"
+        (click)="closeMenu(menuToggle); load(false)"
+      >
+        Pemilihan
+      </button>
+      @if (profile.role === 'SUPERADMIN') {
+        <button
+          [class.selected]="team"
+          [attr.aria-pressed]="team"
+          (click)="closeMenu(menuToggle); load(true)"
+        >
+          Tim admin
+        </button>
+      }
+      <span class="profile"
+        >{{ profile.name }}<small>{{ profile.role }}</small></span
+      >
+      <button (click)="closeMenu(menuToggle); audit(log)">Riwayat</button>
+      <button (click)="closeMenu(menuToggle); secret.showModal()">
+        Ubah sandi
+      </button>
+      <button class="logout" (click)="logout()">Keluar ↗</button>
+    </div>
   </nav>
 </header>
 <main [attr.aria-busy]="busy">
