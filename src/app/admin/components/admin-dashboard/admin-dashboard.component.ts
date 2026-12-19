@@ -1,106 +1,118 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { AdminDashboardService } from './../../../core/services/admin.service';
-import { AuthService } from './../../../core/services/auth.service';
-import { subscribe } from 'diagnostics_channel';
-import { response } from 'express';
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom, Observable } from 'rxjs';
+import {
+  AdminDashboardService,
+  Poll,
+  Admin,
+  Status,
+} from '../../../core/services/admin.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './admin-dashboard.component.html',
   styleUrls: ['./admin-dashboard.component.scss'],
 })
-export class AdminDashboardComponent implements OnInit {
-  name: string = '';
-  authToken: any;
-  userRole: string = '';
-  elections: any[] = [];
-  isDarkMode: boolean = false;
-  isLoading: boolean = true;
-  errorMessage: string = '';
+export class AdminDashboardComponent {
+  private api = inject(AdminDashboardService);
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  profile = { name: '', role: '' };
+  polls: Poll[] = [];
+  admins: Admin[] = [];
+  account = { name: '', identityNumber: '', password: '' };
+  labels = { PENDING: 'Draf', ONGOING: 'Berlangsung', COMPLETED: 'Selesai' };
+  filter: Status | '' = '';
+  query = '';
+  team = false;
+  busy = false;
+  error = '';
+  notice = '';
+  expanded = '';
 
-  constructor(
-    private AdminDashboardService: AdminDashboardService,
-    private router: Router,
-    private AuthService: AuthService,
-  ) {}
-
-  ngOnInit(): void {
-    // Memuat data pengguna dan daftar acara
-    this.loadUserData();
-    this.loadThemePreference();
-    this.authToken = this.AuthService.getAuthToken();
+  ngOnInit() {
+    this.load();
   }
 
-  loadUserData(): void {
-    this.isLoading = true;
-
-    this.AuthService.getRoleFromBackend().subscribe({
-      next: (response) => {
-        this.userRole = response.data.role; // Update the role from API response
-        this.fetchElections(); // Fetch elections based on the role
-      },
-      error: (error) => {
-        console.error('Error fetching user role:', error);
-        this.errorMessage = 'Failed to determine user role.';
-        this.isLoading = false;
-      },
-    });
+  get visible() {
+    return this.polls.filter(
+      (p) =>
+        (!this.filter || p.status === this.filter) &&
+        p.name.toLowerCase().includes(this.query.trim().toLowerCase()),
+    );
+  }
+  get active() {
+    return this.polls.filter((p) => p.status === 'ONGOING').length;
+  }
+  get votes() {
+    return this.polls.reduce((total, p) => total + p.participants, 0);
+  }
+  get registered() {
+    return this.polls.reduce((total, p) => total + p.registered, 0);
+  }
+  percent(count: number, total: number) {
+    return total ? Math.round((count * 100) / total) : 0;
   }
 
-
-  fetchElections(): void {
-    this.AdminDashboardService.getElections().subscribe({
-      next: (response: any) => {
-        this.elections = response.data.elections; // Populate the elections array
-        this.name = response.data.elections[0].creator.name;
-
-
-        this.isLoading = false; // Stop loading after data is fetched
-      },
-      error: (error) => {
-        console.error('Error fetching elections:', error);
-        this.errorMessage = 'Failed to load events.';
-        this.isLoading = false; // Stop loading in case of error
-      },
-    });
-  }
-
-  toggleTheme(): void {
-    this.isDarkMode = !this.isDarkMode;
-    localStorage.setItem('isDarkMode', JSON.stringify(this.isDarkMode));
-    document.documentElement.classList.toggle('dark', this.isDarkMode);
-  }
-
-  loadThemePreference(): void {
-    const darkMode = localStorage.getItem('isDarkMode');
-    this.isDarkMode = darkMode ? JSON.parse(darkMode) : false;
-  }
-
-  navigateToEventInput(): void {
-    this.router.navigate(['/admin/manage']);
-  }
-  navigateToDetail(id: number) {
-
-    this.router.navigate(['/admin/manage', id])
-
-  }
-    // Handle delete election
-    deleteElection(id: string) {
-      if (confirm('Are you sure you want to delete this election?')) {
-
-        this.AdminDashboardService.deleteElection(id, this.authToken).subscribe(
-          () => {
-            this.fetchElections();  // Refresh the election list
-          },
-          (error) => {
-            console.error('Error deleting election:', error);
-            alert('Failed to delete election');
-          }
-        );
+  async load(team = this.team, action?: Observable<unknown>) {
+    if (this.busy) return;
+    this.busy = true;
+    this.team = team;
+    this.error = this.notice = '';
+    try {
+      if (action) {
+        await firstValueFrom(action);
+        this.notice = 'Perubahan tersimpan.';
+        this.account = { name: '', identityNumber: '', password: '' };
       }
+      if (!this.profile.role)
+        this.profile = (
+          await firstValueFrom(this.auth.getRoleFromBackend())
+        ).data;
+      if (team) this.admins = (await firstValueFrom(this.api.admins())).data;
+      else
+        this.polls = (
+          await firstValueFrom(this.api.getElections())
+        ).data.elections;
+    } catch (err: any) {
+      if (err.status === 401) this.logout();
+      this.error = err.error?.message || 'Gagal memuat data. Coba lagi.';
+    } finally {
+      this.busy = false;
     }
+  }
+  change(p: Poll, status: 'ONGOING' | 'COMPLETED') {
+    const prompt =
+      status === 'ONGOING'
+        ? 'Buka pemilihan dan kunci daftar kandidat serta pemilih'
+        : 'Tutup pemilihan secara permanen';
+    if (confirm(prompt + ' “' + p.name + '”?'))
+      this.load(false, this.api.changeStatus(p._id, status));
+  }
+  remove(p: Poll) {
+    if (confirm('Hapus draf “' + p.name + '” secara permanen?'))
+      this.load(false, this.api.deleteElection(p._id));
+  }
+  create() {
+    this.load(true, this.api.createAdmin(this.account));
+  }
+  disable(a: Admin) {
+    if (
+      confirm(
+        'Nonaktifkan akses ' +
+          a.name +
+          '? Pemilihan miliknya tetap dapat dikelola superadmin.',
+      )
+    )
+      this.load(true, this.api.disable(a._id));
+  }
+  logout() {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
 }

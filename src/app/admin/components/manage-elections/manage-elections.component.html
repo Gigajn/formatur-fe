@@ -1,1316 +1,178 @@
-<!-- election-input.component.html -->
-<div
-  [class.dark]="isDarkMode"
-  class="min-h-screen transition-colors duration-300"
-  [ngClass]="{
-    'bg-gray-100 text-gray-800': !isDarkMode,
-    'bg-gray-900 text-gray-200': isDarkMode
-  }"
->
-  <!-- Fixed Header -->
-  <header
-    class="fixed top-0 left-0 right-0 z-50 px-4 py-4 shadow-lg"
-    [ngClass]="{
-      'bg-white': !isDarkMode,
-      'bg-gray-800': isDarkMode
-    }"
-  >
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-      <div class="flex items-center space-x-4">
-        <button
-          (click)="goBack()"
-          class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-6 w-6"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M10 19l-7-7m0 0l7-7m-7 7h18"
-            />
-          </svg>
-        </button>
-        <h1 class="text-xl font-semibold">Create Election</h1>
-      </div>
-
-      <!-- Theme Toggle -->
-      <button
-        (click)="toggleTheme()"
-        class="p-2 rounded-full focus:outline-none"
-        [ngClass]="{
-          'hover:bg-gray-200': !isDarkMode,
-          'hover:bg-gray-700': isDarkMode
-        }"
-      >
-        <svg
-          *ngIf="!isDarkMode"
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-          />
-        </svg>
-        <svg
-          *ngIf="isDarkMode"
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-          />
-        </svg>
-      </button>
+<header>
+  <nav>
+    <b class="brand"><i>✓</i> Formatur</b><a routerLink="/admin">← Dasbor</a>
+  </nav>
+</header>
+<main>
+  <section>
+    <div>
+      <small>PERSIAPAN PEMILIHAN</small>
+      <h1>{{ id ? 'Edit draf' : 'Buat pemilihan' }}</h1>
     </div>
-  </header>
-
-  <!-- Main Content -->
-  <main
-    class="pt-24 px-4 pb-8 min-h-screen transition-colors duration-300"
-    [ngClass]="{ 'bg-gray-100': !isDarkMode, 'bg-gray-900': isDarkMode }"
-  >
-    <div class="max-w-4xl mx-auto">
-      <!-- Progress Bar -->
-      <div class="mb-8">
-        <div class="flex justify-between mb-2">
-          <span
-            class="text-sm font-medium"
-            [ngClass]="{
-              'text-gray-700': !isDarkMode,
-              'text-gray-300': isDarkMode
-            }"
-          >
-            Progress: Step {{ currentStep }} of 4
-          </span>
-          <span
-            class="text-sm"
-            [ngClass]="{
-              'text-gray-600': !isDarkMode,
-              'text-gray-400': isDarkMode
-            }"
-          >
-            {{ getStepName() }}
-          </span>
-        </div>
-        <div
-          class="w-full bg-gray-200 rounded-full h-2"
-          [ngClass]="{ 'bg-gray-700': isDarkMode }"
-        >
-          <div
-            class="bg-blue-600 h-2 rounded-full transition-all duration-300"
-            [style.width]="(currentStep / 4) * 100 + '%'"
-          ></div>
-        </div>
-      </div>
-
-      <!-- Form Header -->
-      <div class="mb-6">
-        <h1
-          class="text-2xl font-bold mb-2"
-          [ngClass]="{ 'text-gray-800': !isDarkMode, 'text-white': isDarkMode }"
-        >
-          Create New Election
-        </h1>
-        <div
-          class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded"
-          [ngClass]="{ 'bg-blue-900/20': isDarkMode }"
-        >
-          <p
-            class="text-sm"
-            [ngClass]="{
-              'text-gray-700': !isDarkMode,
-              'text-gray-300': isDarkMode
-            }"
-          >
-            Required fields are marked with an asterisk (*). You can save your
-            progress as draft at any time.
-          </p>
-        </div>
-      </div>
-
-      <!-- Main Form -->
-      <form [formGroup]="electionForm" class="space-y-8">
-        <!-- Step 1: Basic Election Details -->
-        <div
-          *ngIf="currentStep === 1"
-          class="rounded-lg shadow-lg p-6 space-y-6 transition-all duration-300"
-          [ngClass]="{ 'bg-white': !isDarkMode, 'bg-gray-800': isDarkMode }"
-        >
-          <h2
-            class="text-xl font-semibold"
-            [ngClass]="{
-              'text-gray-800': !isDarkMode,
-              'text-white': isDarkMode
-            }"
-          >
-            Election Details
-          </h2>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Election Name -->
-            <div class="space-y-2">
+  </section>
+  <aside role="status">
+    {{ busy ? 'Memproses…' : notice }}
+    @if (error) {
+      <p role="alert">{{ error }}</p>
+    }
+  </aside>
+  @if (ready) {
+    <form #poll="ngForm" (ngSubmit)="poll.valid && save()">
+      <h2>01 · Informasi pemilihan</h2>
+      <label
+        >Nama pemilihan<input
+          required
+          name="name"
+          [(ngModel)]="draft.name"
+          maxlength="100"
+      /></label>
+      <label
+        >Jumlah pilihan per pemilih<input
+          name="count"
+          type="number"
+          required
+          min="1"
+          [(ngModel)]="draft.requiredVotes"
+      /></label>
+      <label class="wide"
+        >Deskripsi<textarea
+          name="description"
+          [(ngModel)]="draft.description"
+        ></textarea>
+      </label>
+      <label
+        >Mulai<input
+          type="datetime-local"
+          required
+          name="start"
+          [(ngModel)]="draft.startDate"
+      /></label>
+      <label
+        >Selesai<input
+          type="datetime-local"
+          required
+          name="end"
+          [(ngModel)]="draft.endDate"
+      /></label>
+      <p class="wide">
+        Jadwal mengikuti waktu lokal. Buka dan tutup pemilihan secara manual
+        dari dasbor.
+      </p>
+      <label
+        >Kode akses pemilih<input
+          required
+          name="code"
+          [(ngModel)]="draft.accessCode"
+      /></label>
+      <button type="button" (click)="generate()">Buat kode baru</button>
+      <h2>02 · Kandidat ({{ candidates.length }})</h2>
+      @for (c of candidates; track c; let n = $index) {
+        <fieldset>
+          <label
+            >Nama kandidat {{ n + 1
+            }}<input required name="candidate{{ n }}" [(ngModel)]="c.name"
+          /></label>
+          <label
+            >Nomor identitas<input
+              name="identity{{ n }}"
+              [(ngModel)]="c.identityNumber"
+          /></label>
+          <label class="wide"
+            >Tautan foto<input
+              name="photo{{ n }}"
+              [(ngModel)]="c.photoPath"
+              placeholder="https://"
+          /></label>
+          <label
+            >Visi<textarea
+              name="vision{{ n }}"
+              [(ngModel)]="c.vision"
+            ></textarea>
+          </label>
+          <label
+            >Misi<textarea
+              name="mission{{ n }}"
+              [(ngModel)]="c.mission"
+            ></textarea>
+          </label>
+          @for (info of c.additionalInfo; track info; let j = $index) {
+            <div class="actions wide">
               <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Name*
-                <span class="text-xs text-gray-500 ml-1"
-                  >(max 50 characters)</span
-                >
-              </label>
-              <input
-                type="text"
-                formControlName="name"
-                class="w-full px-4 py-2 rounded-lg border transition-colors duration-200 focus:ring-2 focus:ring-blue-500"
-                [ngClass]="{
-                  'bg-white border-gray-300': !isDarkMode,
-                  'bg-gray-700 border-gray-600 text-white': isDarkMode
-                }"
-                placeholder="Enter election name"
-                maxlength="50"
-                aria-label="Election Name"
-              />
-              <div
-                *ngIf="
-                  electionForm.get('name')?.touched &&
-                  electionForm.get('name')?.invalid
-                "
-                class="text-xs text-red-500"
-              >
-                This field is required
-              </div>
-            </div>
-
-            <!-- Required Votes -->
-            <div class="space-y-2">
+                >Judul<input
+                  name="key{{ n }}-{{ j }}"
+                  [(ngModel)]="info.name"
+                  required
+              /></label>
               <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Required Votes*
-              </label>
-              <input
-                type="number"
-                formControlName="requiredVotes"
-                class="w-full px-4 py-2 rounded-lg border transition-colors duration-200 focus:ring-2 focus:ring-blue-500"
-                [ngClass]="{
-                  'bg-white border-gray-300': !isDarkMode,
-                  'bg-gray-700 border-gray-600 text-white': isDarkMode
-                }"
-                placeholder="Enter required votes"
-                min="1"
-                aria-label="Required Votes"
-              />
-            </div>
-
-            <!-- Description -->
-            <div class="md:col-span-2 space-y-2">
-              <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Description
-              </label>
-              <textarea
-                formControlName="description"
-                rows="3"
-                class="w-full px-4 py-2 rounded-lg border transition-colors duration-200 focus:ring-2 focus:ring-blue-500"
-                [ngClass]="{
-                  'bg-white border-gray-300': !isDarkMode,
-                  'bg-gray-700 border-gray-600 text-white': isDarkMode
-                }"
-                placeholder="Provide a description of the election"
-                aria-label="Election Description"
-              >
-              </textarea>
-            </div>
-
-            <!-- Access Code -->
-            <div class="space-y-2">
-              <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Access Code*
-              </label>
-              <div class="relative">
-                <input
-                  type="text"
-                  formControlName="accessCode"
-                  class="w-full px-4 py-2 rounded-lg border transition-colors duration-200 focus:ring-2 focus:ring-blue-500"
-                  [ngClass]="{
-                    'bg-white border-gray-300': !isDarkMode,
-                    'bg-gray-700 border-gray-600 text-white': isDarkMode
-                  }"
-                  placeholder="Enter access code"
-                  aria-label="Access Code"
-                />
-                <button
-                  type="button"
-                  (click)="generateAccessCode()"
-                  class="absolute right-2 top-2 px-2 py-1 text-xs bg-blue-500 text-white rounded hover:bg-blue-600"
-                >
-                  Generate
-                </button>
-              </div>
-            </div>
-
-            <!-- Status -->
-            <div class="space-y-2">
-              <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Status
-              </label>
-              <select
-              formControlName="status"
-              class="w-full px-4 py-2 rounded-lg border transition-colors duration-200"
-              [ngClass]="{
-                'bg-white border-gray-300': !isDarkMode,
-                'bg-gray-700 border-gray-600 text-white': isDarkMode
-              }"
-              aria-label="Election Status"
-            >
-              <option [value]="'PENDING'" [selected]="election.data.election.status === 'PENDING'">Pending</option>
-              <option [value]="'ONGOING'" [selected]="election.data.election.status === 'ONGOING'">Ongoing</option>
-              <option [value]="'COMPLETED'" [selected]="election.data.election.status === 'COMPLETED'">Completed</option>
-            </select>
-            </div>
-
-            <!-- Date Range -->
-            <div class="space-y-2">
-              <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Start Date*
-              </label>
-              <input
-                type="datetime-local"
-                formControlName="startDate"
-                class="w-full px-4 py-2 rounded-lg border transition-colors duration-200"
-                [ngClass]="{
-                  'bg-white border-gray-300': !isDarkMode,
-                  'bg-gray-700 border-gray-600 text-white': isDarkMode
-                }"
-                aria-label="Start Date"
-              />
-            </div>
-
-            <div class="space-y-2">
-              <label
-                class="block text-sm font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                End Date*
-              </label>
-              <input
-                type="datetime-local"
-                formControlName="endDate"
-                class="w-full px-4 py-2 rounded-lg border transition-colors duration-200"
-                [ngClass]="{
-                  'bg-white border-gray-300': !isDarkMode,
-                  'bg-gray-700 border-gray-600 text-white': isDarkMode
-                }"
-                aria-label="End Date"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 2: Candidates Section -->
-        <div
-          *ngIf="currentStep === 2"
-          class="rounded-lg shadow-lg p-6 space-y-6 mb-8"
-          [ngClass]="{ 'bg-white': !isDarkMode, 'bg-gray-800': isDarkMode }"
-        >
-          <!-- Section Title -->
-          <h2
-            class="text-xl font-semibold mb-6"
-            [ngClass]="{
-              'text-gray-800': !isDarkMode,
-              'text-white': isDarkMode
-            }"
-          >
-            Add New Candidate
-          </h2>
-
-          <!-- Candidates List Section -->
-          <div
-            class="rounded-lg shadow-lg p-6"
-            [ngClass]="{ 'bg-white': !isDarkMode, 'bg-gray-800': isDarkMode }"
-          >
-            <h2
-              class="text-xl font-semibold mb-6"
-              [ngClass]="{
-                'text-gray-800': !isDarkMode,
-                'text-white': isDarkMode
-              }"
-            >
-              Candidates List (Total: {{ currentCandidates.length }})
-            </h2>
-
-            <!-- Scrollable candidate list container -->
-            <div
-              class="space-y-4 max-h-96 overflow-y-auto"
-              [ngClass]="{
-                'bg-gray-50': !isDarkMode,
-                'bg-gray-800': isDarkMode
-              }"
-            >
-              <div
-                *ngFor="let candidate of currentCandidates; let i = index"
-                class="p-4 border rounded-lg"
-                [ngClass]="{
-                  'border-gray-200 hover:bg-gray-100': !isDarkMode,
-                  'border-gray-700 hover:bg-gray-700': isDarkMode
-                }"
-              >
-                <div class="flex justify-between items-start">
-                  <!-- Candidate Info -->
-                  <div class="flex space-x-4 items-center">
-                    <!-- Candidate Image -->
-                    <img
-                      *ngIf="candidate.imageUrl"
-                      [src]="candidate.imageUrl"
-                      alt="Candidate Image"
-                      class="w-16 h-16 rounded-full object-cover"
-                    />
-
-                    <div>
-                      <!-- Display candidate number (index + 1) and name -->
-                      <h3
-                        class="text-lg font-medium"
-                        [ngClass]="{
-                          'text-gray-800': !isDarkMode,
-                          'text-white': isDarkMode
-                        }"
-                      >
-                        #{{ i + 1 }}. {{ candidate.name }}
-                      </h3>
-                      <p class="text-sm text-gray-500">
-                        ID: {{ candidate.identityNumber }}
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    (click)="deleteCandidate(candidate._id)"
-                    class="text-red-500 hover:text-red-600"
-                    [ngClass]="{
-                      'hover:text-red-700': isDarkMode
-                    }"
-                  >
-                    Delete
-                  </button>
-                </div>
-
-                <!-- Candidate Details (flex layout) -->
-                <div class="mt-4 flex space-x-8">
-                  <!-- Vision Section -->
-                  <div *ngIf="candidate.vision" class="flex-1">
-                    <p
-                      class="font-medium"
-                      [ngClass]="{
-                        'text-gray-700': !isDarkMode,
-                        'text-gray-300': isDarkMode
-                      }"
-                    >
-                      Vision:
-                    </p>
-                    <p>{{ candidate.vision }}</p>
-                  </div>
-
-                  <!-- Mission Section -->
-                  <div *ngIf="candidate.mission" class="flex-1">
-                    <p
-                      class="font-medium"
-                      [ngClass]="{
-                        'text-gray-700': !isDarkMode,
-                        'text-gray-300': isDarkMode
-                      }"
-                    >
-                      Mission:
-                    </p>
-                    <p>{{ candidate.mission }}</p>
-                  </div>
-
-                  <!-- Additional Info Section -->
-                  <div *ngIf="candidate.additionalInfo?.length" class="flex-1">
-                    <p
-                      class="font-medium"
-                      [ngClass]="{
-                        'text-gray-700': !isDarkMode,
-                        'text-gray-300': isDarkMode
-                      }"
-                    >
-                      Additional Info:
-                    </p>
-                    <div
-                      *ngFor="let info of candidate.additionalInfo"
-                      class="ml-4"
-                    >
-                      <p>
-                        <span class="font-medium">{{ info.name }}:</span>
-                        {{ info.value }}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Add Candidate Form -->
-          <form [formGroup]="candidateForm" class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <!-- Name Field -->
-              <div class="space-y-2">
-                <label
-                  class="block text-sm font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Candidate Name*
-                </label>
-                <input
-                  formControlName="name"
-                  class="w-full px-4 py-2 rounded-lg border"
-                  [ngClass]="{
-                    'bg-white border-gray-300': !isDarkMode,
-                    'bg-gray-700 border-gray-600 text-white': isDarkMode
-                  }"
-                  placeholder="Enter candidate name"
-                />
-              </div>
-
-              <!-- Identity Number Field -->
-              <div class="space-y-2">
-                <label
-                  class="block text-sm font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Identity Number*
-                </label>
-                <input
-                  formControlName="identityNumber"
-                  class="w-full px-4 py-2 rounded-lg border"
-                  [ngClass]="{
-                    'bg-white border-gray-300': !isDarkMode,
-                    'bg-gray-700 border-gray-600 text-white': isDarkMode
-                  }"
-                  placeholder="Enter identity number"
-                />
-              </div>
-
-              <!-- Vision Field -->
-              <div class="md:col-span-2 space-y-2">
-                <label
-                  class="block text-sm font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Vision
-                </label>
-                <textarea
-                  formControlName="vision"
-                  rows="3"
-                  class="w-full px-4 py-2 rounded-lg border"
-                  [ngClass]="{
-                    'bg-white border-gray-300': !isDarkMode,
-                    'bg-gray-700 border-gray-600 text-white': isDarkMode
-                  }"
-                  placeholder="Enter candidate's vision"
-                ></textarea>
-              </div>
-
-              <!-- Mission Field -->
-              <div class="md:col-span-2 space-y-2">
-                <label
-                  class="block text-sm font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Mission
-                </label>
-                <textarea
-                  formControlName="mission"
-                  rows="3"
-                  class="w-full px-4 py-2 rounded-lg border"
-                  [ngClass]="{
-                    'bg-white border-gray-300': !isDarkMode,
-                    'bg-gray-700 border-gray-600 text-white': isDarkMode
-                  }"
-                  placeholder="Enter candidate's mission"
-                ></textarea>
-              </div>
-
-              <!-- Image URL Field and Preview -->
-              <div class="md:col-span-2 space-y-2">
-                <label
-                  class="block text-sm font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Image URL
-                </label>
-                <div class="flex items-center gap-4">
-                  <input
-                    formControlName="photoPath"
-                    class="w-full px-4 py-2 rounded-lg border"
-                    [ngClass]="{
-                      'bg-white border-gray-300': !isDarkMode,
-                      'bg-gray-700 border-gray-600 text-white': isDarkMode
-                    }"
-                    placeholder="Enter image URL"
-                  />
-                  <!-- Image Preview -->
-                  <div
-                    *ngIf="candidateForm.get('imageUrl')?.value"
-                    class="w-24 h-24"
-                  >
-                    <img
-                      [src]="candidateForm.get('imageUrl')?.value"
-                      alt="Image Preview"
-                      class="object-cover w-full h-full rounded-lg"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <!-- Additional Info Fields -->
-              <div class="md:col-span-2 space-y-2">
-                <label
-                  class="block text-sm font-medium mb-2"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Additional Info
-                </label>
-                <div formArrayName="additionalInfo">
-                  <div
-                    *ngFor="let info of additionalInfo.controls; let i = index"
-                    [formGroupName]="i"
-                    class="flex items-center gap-2 pt-2"
-                  >
-                    <input
-                      formControlName="name"
-                      class="w-full px-4 py-2 rounded-lg border"
-                      [ngClass]="{
-                        'bg-white border-gray-300': !isDarkMode,
-                        'bg-gray-700 border-gray-600 text-white': isDarkMode
-                      }"
-                      placeholder="Info Name"
-                    />
-                    <input
-                      formControlName="value"
-                      class="w-full px-4 py-2 rounded-lg border"
-                      [ngClass]="{
-                        'bg-white border-gray-300': !isDarkMode,
-                        'bg-gray-700 border-gray-600 text-white': isDarkMode
-                      }"
-                      placeholder="Info Value"
-                    />
-                    <button
-                      type="button"
-                      (click)="removeAdditionalInfo(i)"
-                      class="text-red-500 hover:text-red-600"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  (click)="addAdditionalInfo()"
-                  class="text-blue-500 hover:text-blue-600"
-                >
-                  Add More Info
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              [disabled]="!candidateForm.valid"
-              (click)="submitCandidate()"
-              class="w-full py-3 rounded-lg bg-blue-500 text-white hover:bg-blue-600 disabled:bg-gray-400"
-            >
-              Submit Candidate
-            </button>
-          </form>
-        </div>
-
-        <!-- Step 3: Voters Section -->
-        <div
-          *ngIf="currentStep === 3"
-          class="max-w-4xl mx-auto rounded-lg shadow-lg p-6 space-y-6 transition-all duration-200"
-          [ngClass]="{ 'bg-white': !isDarkMode, 'bg-gray-800': isDarkMode }"
-        >
-          <!-- Title -->
-          <div
-            class="flex flex-col sm:flex-row justify-between items-center pb-4 border-b"
-          >
-            <h2
-              class="text-2xl font-semibold"
-              [ngClass]="{
-                'text-gray-800': !isDarkMode,
-                'text-white': isDarkMode
-              }"
-            >
-              Voters
-            </h2>
-            <div
-              class="mt-2 sm:mt-0 text-sm"
-              [ngClass]="{
-                'text-gray-600': !isDarkMode,
-                'text-gray-400': isDarkMode
-              }"
-            >
-              Total Voters: {{ getTotalVoters() }} / {{ maxVoters }}
-            </div>
-          </div>
-
-          <!-- Form -->
-          <form [formGroup]="votersForm" class="space-y-8">
-            <!-- Existing Voters -->
-            <div class="space-y-4">
-              <div class="flex justify-between items-center">
-                <h3
-                  class="text-lg font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  Existing Voters
-                </h3>
-                <span
-                  class="text-sm"
-                  [ngClass]="{
-                    'text-gray-600': !isDarkMode,
-                    'text-gray-400': isDarkMode
-                  }"
-                >
-                  Count: {{ voters.length }}
-                </span>
-              </div>
-
-              <div formArrayName="voters" class="space-y-3">
-                <div
-                  *ngFor="let voter of voters.controls; let i = index"
-                  [formGroupName]="i"
-                  class="flex items-center gap-3"
-                >
-                  <select
-                    formControlName="user"
-                    class="flex-1 px-4 py-2.5 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                    [ngClass]="{
-                      'bg-white border-gray-300': !isDarkMode,
-                      'bg-gray-700 border-gray-600 text-white': isDarkMode
-                    }"
-                    [attr.aria-label]="'Select voter ' + (i + 1)"
-                  >
-                    <option value="" disabled>Select a voter</option>
-                    <option *ngFor="let user of users" [value]="user._id">
-                      {{ user.name }} ({{ user.identityNumber }})
-                    </option>
-                  </select>
-
-                  <button
-                    type="button"
-                    (click)="removeVoter(i)"
-                    class="p-2 rounded-full hover:bg-red-50 text-red-500 hover:text-red-600 transition-all duration-200"
-                    [attr.aria-label]="'Remove voter ' + (i + 1)"
-                  >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      class="h-5 w-5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth="{2}"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                (click)="addVoterFromExisting()"
-                class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-50 transition-all duration-200"
-                [disabled]="voters.length >= maxVoters"
-              >
-                <i class="fas fa-plus"></i>
-                <span>Add Existing Voter</span>
+                >Isi<input
+                  name="value{{ n }}-{{ j }}"
+                  [(ngModel)]="info.value"
+                  required
+              /></label>
+              <button type="button" (click)="c.additionalInfo.splice(j, 1)">
+                Hapus info
               </button>
             </div>
-
-            <!-- New Voters -->
-            <div class="space-y-4 pt-4 border-t">
-              <div class="flex justify-between items-center">
-                <h3
-                  class="text-lg font-medium"
-                  [ngClass]="{
-                    'text-gray-700': !isDarkMode,
-                    'text-gray-300': isDarkMode
-                  }"
-                >
-                  New Voters
-                </h3>
-                <span
-                  class="text-sm"
-                  [ngClass]="{
-                    'text-gray-600': !isDarkMode,
-                    'text-gray-400': isDarkMode
-                  }"
-                >
-                  Count: {{ newVoters.length }}
-                </span>
-              </div>
-
-              <div formArrayName="newVoters" class="space-y-4">
-                <div
-                  *ngFor="let voter of newVoters.controls; let i = index"
-                  [formGroupName]="i"
-                  class="p-4 rounded-lg"
-                  [ngClass]="{
-                    'bg-gray-50': !isDarkMode,
-                    'bg-gray-700/50': isDarkMode
-                  }"
-                >
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="space-y-2">
-                      <label
-                        [for]="'name-' + i"
-                        class="block text-sm font-medium"
-                        [ngClass]="{
-                          'text-gray-700': !isDarkMode,
-                          'text-gray-300': isDarkMode
-                        }"
-                      >
-                        Full Name
-                      </label>
-                      <input
-                        [id]="'name-' + i"
-                        type="text"
-                        formControlName="name"
-                        class="w-full px-4 py-2.5 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                        [ngClass]="{
-                          'bg-white border-gray-300': !isDarkMode,
-                          'bg-gray-700 border-gray-600 text-white': isDarkMode
-                        }"
-                        placeholder="Enter voter's full name"
-                      />
-                      <div
-                        *ngIf="
-                          newVoters.at(i).get('name')?.touched &&
-                          newVoters.at(i).get('name')?.invalid
-                        "
-                        class="text-sm text-red-500 mt-1"
-                      >
-                        Name is required (minimum 2 characters)
-                      </div>
-                    </div>
-
-                    <div class="space-y-2">
-                      <label
-                        [for]="'identity-' + i"
-                        class="block text-sm font-medium"
-                        [ngClass]="{
-                          'text-gray-700': !isDarkMode,
-                          'text-gray-300': isDarkMode
-                        }"
-                      >
-                        Identity Number
-                      </label>
-                      <div class="flex gap-3 items-center">
-                        <input
-                          [id]="'identity-' + i"
-                          type="text"
-                          formControlName="identityNumber"
-                          class="flex-1 px-4 py-2.5 rounded-lg border focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
-                          [ngClass]="{
-                            'bg-white border-gray-300': !isDarkMode,
-                            'bg-gray-700 border-gray-600 text-white': isDarkMode
-                          }"
-                          placeholder="Enter identity number"
-                        />
-                        <button
-                          type="button"
-                          (click)="removeNewVoter(i)"
-                          class="p-2 rounded-full hover:bg-red-50 text-red-500 hover:text-red-600 transition-all duration-200"
-                          [attr.aria-label]="'Remove new voter ' + (i + 1)"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-5 w-5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth="{2}"
-                              d="M6 18L18 6M6 6l12 12"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                      <div
-                        *ngIf="
-                          newVoters.at(i).get('identityNumber')?.touched &&
-                          newVoters.at(i).get('identityNumber')?.invalid
-                        "
-                        class="text-sm text-red-500 mt-1"
-                      >
-                        Valid identity number is required
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                (click)="addNewVoter()"
-                class="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 px-4 py-2 rounded-lg hover:bg-blue-50 transition-all duration-200"
-                [disabled]="newVoters.length >= maxVoters"
-              >
-                <i class="fas fa-plus"></i>
-                <span>Add New Voter</span>
-              </button>
-            </div>
-
-            <!-- Voter Summary -->
-            <div class="space-y-4 pt-4 border-t">
-              <h3
-                class="text-lg font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Voter Summary
-              </h3>
-
-              <div
-                class="max-h-48 overflow-y-auto rounded-lg border"
-                [ngClass]="{
-                  'bg-white border-gray-200': !isDarkMode,
-                  'bg-gray-700 border-gray-600': isDarkMode
-                }"
-              >
-                <ul
-                  class="divide-y"
-                  [ngClass]="{
-                    'divide-gray-200': !isDarkMode,
-                    'divide-gray-600': isDarkMode
-                  }"
-                >
-                  <!-- Existing Database Voters -->
-                  <li
-                    *ngFor="let voter of existingVoters"
-                    class="p-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-600/50 transition-all duration-200"
-                  >
-                    <span class="flex items-center gap-2">
-                      <i class="fas fa-user-check text-green-600"></i>
-                      <span
-                        [ngClass]="{
-                          'text-gray-800': !isDarkMode,
-                          'text-white': isDarkMode
-                        }"
-                      >
-                        {{ voter.data.name }}
-                        <span
-                          class="text-xs ml-2 px-2 py-0.5 rounded-full bg-green-100 text-green-800"
-                        >
-                          Registered
-                        </span>
-                      </span>
-                    </span>
-                    <span
-                      class="text-sm"
-                      [ngClass]="{
-                        'text-gray-500': !isDarkMode,
-                        'text-gray-400': isDarkMode
-                      }"
-                    >
-                      {{ voter.data.identityNumber }}
-                    </span>
-                  </li>
-
-                  <!-- Selected Existing Voters -->
-                  <li
-                    *ngFor="let voter of getVotersControls()"
-                    class="p-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-600/50 transition-all duration-200"
-                  >
-                    <span class="flex items-center gap-2">
-                      <i class="fas fa-user text-blue-500"></i>
-                      <span
-                        [ngClass]="{
-                          'text-gray-800': !isDarkMode,
-                          'text-white': isDarkMode
-                        }"
-                      >
-                        {{ getUserById(voter.value.user)?.name || "Unknown" }}
-                      </span>
-                    </span>
-                    <span
-                      class="text-sm"
-                      [ngClass]="{
-                        'text-gray-500': !isDarkMode,
-                        'text-gray-400': isDarkMode
-                      }"
-                    >
-                      {{
-                        getUserById(voter.value.user)?.identityNumber || "N/A"
-                      }}
-                    </span>
-                  </li>
-
-                  <!-- New Voters -->
-                  <li
-                    *ngFor="let voter of getNewVotersControls()"
-                    class="p-3 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-gray-600/50 transition-all duration-200"
-                  >
-                    <span class="flex items-center gap-2">
-                      <i class="fas fa-user-plus text-blue-500"></i>
-                      <span
-                        [ngClass]="{
-                          'text-gray-800': !isDarkMode,
-                          'text-white': isDarkMode
-                        }"
-                      >
-                        {{ voter.value.name }}
-                      </span>
-                    </span>
-                    <span
-                      class="text-sm"
-                      [ngClass]="{
-                        'text-gray-500': !isDarkMode,
-                        'text-gray-400': isDarkMode
-                      }"
-                    >
-                      {{ voter.value.identityNumber }}
-                    </span>
-                  </li>
-
-                  <!-- Empty State -->
-                  <li
-                    *ngIf="
-                      !existingVoters.length &&
-                      !getVotersControls().length &&
-                      !getNewVotersControls().length
-                    "
-                    class="p-4 text-center text-gray-500"
-                  >
-                    No voters added yet
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <!-- Actions -->
-            <div class="pt-6 border-t flex justify-between items-center">
-              <span
-                class="text-sm"
-                [ngClass]="{
-                  'text-gray-600': !isDarkMode,
-                  'text-gray-400': isDarkMode
-                }"
-              >
-                {{ getTotalVoters() }} out of {{ maxVoters }} voters added
-              </span>
-
-              <div class="flex gap-4">
-                <button
-                  type="submit"
-                  (click)="submitVoters()"
-                  [disabled]="!isFormValid() || isLoading"
-                  class="inline-flex items-center gap-2 px-6 py-2 rounded-lg font-medium transition-all duration-200"
-                  [ngClass]="{
-                    'bg-blue-600 hover:bg-blue-700 text-white':
-                      isFormValid() && !isLoading,
-                    'bg-gray-300 text-gray-500 cursor-not-allowed':
-                      !isFormValid() || isLoading
-                  }"
-                >
-                  <i
-                    class="fas"
-                    [ngClass]="{
-                      'fa-spinner fa-spin': isLoading,
-                      'fa-check': !isLoading
-                    }"
-                  ></i>
-                  {{ isLoading ? "Submitting..." : "Submit Voters" }}
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <!-- Step 4: Review & Submit -->
-        <div
-          *ngIf="currentStep === 4"
-          class="rounded-lg shadow-lg p-6 space-y-6"
-          [ngClass]="{ 'bg-white': !isDarkMode, 'bg-gray-800': isDarkMode }"
-        >
-          <h2
-            class="text-xl font-semibold"
-            [ngClass]="{
-              'text-gray-800': !isDarkMode,
-              'text-white': isDarkMode
-            }"
-          >
-            Review & Submit
-          </h2>
-
-          <div class="space-y-6">
-            <!-- Review Summary -->
-            <div class="space-y-4">
-              <h3
-                class="text-lg font-medium"
-                [ngClass]="{
-                  'text-gray-700': !isDarkMode,
-                  'text-gray-300': isDarkMode
-                }"
-              >
-                Election Summary
-              </h3>
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="space-y-2">
-                  <p
-                    class="text-sm font-medium"
-                    [ngClass]="{
-                      'text-gray-600': !isDarkMode,
-                      'text-gray-400': isDarkMode
-                    }"
-                  >
-                    Election Name
-                  </p>
-                  <p
-                    [ngClass]="{
-                      'text-gray-800': !isDarkMode,
-                      'text-white': isDarkMode
-                    }"
-                  >
-                    {{ electionForm.get("name")?.value }}
-                  </p>
-                </div>
-
-                <div class="space-y-2">
-                  <p
-                    class="text-sm font-medium"
-                    [ngClass]="{
-                      'text-gray-600': !isDarkMode,
-                      'text-gray-400': isDarkMode
-                    }"
-                  >
-                    Required Votes
-                  </p>
-                  <p
-                    [ngClass]="{
-                      'text-gray-800': !isDarkMode,
-                      'text-white': isDarkMode
-                    }"
-                  >
-                    {{ electionForm.get("requiredVotes")?.value }}
-                  </p>
-                </div>
-
-                <div class="space-y-2 md:col-span-2">
-                  <p
-                    class="text-sm font-medium"
-                    [ngClass]="{
-                      'text-gray-600': !isDarkMode,
-                      'text-gray-400': isDarkMode
-                    }"
-                  >
-                    Date Range
-                  </p>
-                  <p
-                    [ngClass]="{
-                      'text-gray-800': !isDarkMode,
-                      'text-white': isDarkMode
-                    }"
-                  >
-                    {{ formatDate(electionForm.get("startDate")?.value) }} -
-                    {{ formatDate(electionForm.get("endDate")?.value) }}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Statistics -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div
-                class="p-4 rounded-lg bg-blue-50"
-                [ngClass]="{ 'bg-blue-900/20': isDarkMode }"
-              >
-                <p
-                  class="text-sm font-medium text-blue-600"
-                  [ngClass]="{ 'text-blue-400': isDarkMode }"
-                >
-                  Total Candidates
-                </p>
-                <p
-                  class="text-2xl font-bold text-blue-700"
-                  [ngClass]="{ 'text-blue-300': isDarkMode }"
-                >
-                  {{ candidates.length }}
-                </p>
-              </div>
-
-              <div
-                class="p-4 rounded-lg bg-green-50"
-                [ngClass]="{ 'bg-green-900/20': isDarkMode }"
-              >
-                <p
-                  class="text-sm font-medium text-green-600"
-                  [ngClass]="{ 'text-green-400': isDarkMode }"
-                >
-                  Total Voters
-                </p>
-                <p
-                  class="text-2xl font-bold text-green-700"
-                  [ngClass]="{ 'text-green-300': isDarkMode }"
-                >
-                  {{ existingVoters.length }}
-                </p>
-              </div>
-
-              <div
-                class="p-4 rounded-lg bg-purple-50"
-                [ngClass]="{ 'bg-purple-900/20': isDarkMode }"
-              >
-                <p
-                  class="text-sm font-medium text-purple-600"
-                  [ngClass]="{ 'text-purple-400': isDarkMode }"
-                >
-                  Duration
-                </p>
-                <p
-                  class="text-2xl font-bold text-purple-700"
-                  [ngClass]="{ 'text-purple-300': isDarkMode }"
-                >
-                  {{ calculateDuration() }} Days
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Navigation Buttons -->
-        <div class="flex justify-between items-center pt-6">
+          }
           <button
             type="button"
-            (click)="saveDraft()"
-            class="px-6 py-2 text-gray-600 rounded-lg border hover:bg-gray-50"
-            [ngClass]="{
-              'hover:bg-gray-100': !isDarkMode,
-              'text-gray-300 border-gray-600 hover:bg-gray-700': isDarkMode
-            }"
+            (click)="c.additionalInfo.push({ name: '', value: '' })"
           >
-            Save Draft
+            ＋ Info tambahan
           </button>
-
-          <div class="space-x-4">
-            <button
-              type="button"
-              *ngIf="currentStep > 1"
-              (click)="previousStep()"
-              class="px-6 py-2 text-gray-600 rounded-lg border hover:bg-gray-50"
-              [ngClass]="{
-                'hover:bg-gray-100': !isDarkMode,
-                'text-gray-300 border-gray-600 hover:bg-gray-700': isDarkMode
-              }"
-            >
-              Previous
-            </button>
-
-            <button
-              type="button"
-              *ngIf="currentStep < 4"
-              (click)="nextStep()"
-              class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              [disabled]="!isStepValid()"
-            >
-              Next
-            </button>
-
-            <button
-              type="submit"
-              *ngIf="currentStep === 4"
-              (click)="submitElection()"
-              class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-              [disabled]="!electionForm.valid || isSubmitting"
-            >
-              {{ isSubmitting ? "Submitting..." : "Submit Election" }}
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            class="danger"
+            (click)="candidates.splice(n, 1)"
+          >
+            Hapus kandidat
+          </button>
+        </fieldset>
+      }
+      <button
+        type="button"
+        (click)="candidates.push({ name: '', additionalInfo: [] })"
+      >
+        ＋ Tambah kandidat
+      </button>
+      <button class="primary" [disabled]="busy || poll.invalid">
+        Simpan draf
+      </button>
+    </form>
+    <h2>03 · Pemilih ({{ voters.length }})</h2>
+    @if (id) {
+      <form
+        #registration="ngForm"
+        (ngSubmit)="registration.valid && register()"
+      >
+        <label
+          >Nomor identitas<input
+            list="directory"
+            required
+            name="identity"
+            [(ngModel)]="voter.identityNumber"
+            (ngModelChange)="identify()"
+        /></label>
+        <datalist id="directory">
+          @for (v of directory; track v._id) {
+            <option [value]="v.identityNumber">{{ v.name }}</option>
+          }
+        </datalist>
+        <label
+          >Nama pemilih<input required name="voter" [(ngModel)]="voter.name"
+        /></label>
+        <button class="primary" [disabled]="busy || registration.invalid">
+          Daftarkan pemilih
+        </button>
       </form>
-    </div>
-  </main>
-</div>
+      @for (v of voters; track v) {
+        <article>
+          {{ v.name }} <span>{{ v.identityNumber }}</span>
+        </article>
+      }
+      <section><a routerLink="/admin">Kembali ke dasbor →</a></section>
+    } @else {
+      <p>Simpan draf untuk mulai mendaftarkan pemilih.</p>
+    }
+  }
+</main>

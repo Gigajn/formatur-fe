@@ -17,7 +17,7 @@
     <div class="max-w-7xl mx-auto flex justify-between items-center">
       <div class="flex items-center space-x-4">
         <button
-          (click)="goBack()"
+          (click)="goBack()" aria-label="Keluar"
           class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700"
         >
           <svg
@@ -35,7 +35,7 @@
             />
           </svg>
         </button>
-        <h1 class="text-xl font-semibold">Pemilu ID: {{ electionId }}</h1>
+        <h1 class="text-xl font-semibold">{{ electionData?.name }}</h1>
       </div>
 
       <!-- Theme Toggle -->
@@ -161,11 +161,12 @@
               'text-gray-200': isDarkMode
             }"
           >
-            Pemilu ID: {{ electionId }} | Tipe Grafik: {{ selectedGraphType }}
+            {{ electionData?.name }} | Tipe Grafik: {{ selectedGraphType }}
           </p>
           <div *ngFor="let candidate of candidates" class="mt-4">
             <div class="flex items-start">
               <img
+                *ngIf="candidate.photoPath"
                 [src]="candidate.photoPath"
                 [alt]="candidate.name"
                 class="w-14 h-14 mr-4 rounded-full"
@@ -198,7 +199,7 @@
                   {{ candidate.vision }}
                 </p>
                 <p class="mt-2">
-                  Jumlah Pemilih: <strong>{{ candidate.voters.length }}</strong>
+                  Jumlah Pemilih: <strong>{{ candidate.voteCount }}</strong>
                 </p>
               </div>
             </div>

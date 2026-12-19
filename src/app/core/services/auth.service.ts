@@ -20,7 +20,7 @@ export class AuthService {
   }
 
   setAuthToken(token: string): void {
-    this.cookieService.set('authToken', token, 1); // Cookie expires in 1 day
+    this.cookieService.set('authToken', token, 1, '/'); // Cookie expires in 1 day
   }
 
   getAuthToken(): string  {
@@ -41,7 +41,7 @@ export class AuthService {
   }
 
   setAccessCode(accessCode: string): void {
-    this.cookieService.set('accessCode', accessCode, 1);
+    this.cookieService.set('accessCode', accessCode, 1, '/');
   }
 
   getAccessCode(): string | null {
@@ -50,10 +50,11 @@ export class AuthService {
   }
 
   logout(): void {
-    this.cookieService.delete('authToken');
+    this.cookieService.delete('authToken', '/');
+    this.cookieService.delete('accessCode', '/');
     this.userRole = null;
   }
-  getRoleFromBackend(): Observable<{ success: boolean; data: { role: string } }> {
+  getRoleFromBackend(): Observable<{ success: boolean; data: { role: string; name: string } }> {
     const token = this.getAuthToken();
 
     // Pastikan token tersedia sebelum memanggil API
@@ -61,7 +62,7 @@ export class AuthService {
       throw new Error('No auth token found. User not authenticated.');
     }
 
-    return this.http.get<{ success: boolean; data: { role: string } }>(
+    return this.http.get<{ success: boolean; data: { role: string; name: string } }>(
       `${this.apiUrl}/user-role`,
       {
         headers: {

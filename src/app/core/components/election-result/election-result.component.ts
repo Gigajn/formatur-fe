@@ -62,17 +62,13 @@ export class ElectionResultComponent implements OnInit {
   fetchElectionData(accessCode: string, authToken: string): void {
     this.electionService.getElectionData(accessCode, authToken).subscribe({
       next: (response) => {
-        if (response.status === 'ONGOING') {
+        if (response.status === 'ONGOING' || response.status === 'COMPLETED') {
           this.candidates = response.data.candidates;
           this.electionData = response.data;
           this.isLoading = false;
           
         } else if (response.status === 'PENDING') {
           this.isLoading = true;
-        } else if (response.status === 'COMPLETED') {
-          this.router.navigate(['/results'], {
-            queryParams: { electionId: response.data.electionId },
-          });
         } else {
           this.errorMessage = 'Invalid election status.';
         }
@@ -109,6 +105,6 @@ export class ElectionResultComponent implements OnInit {
     }
 
   goBack() {
-    throw new Error('Method not implemented.');
+    this.AuthService.logout(); this.router.navigate(['/login']);
   }
 }

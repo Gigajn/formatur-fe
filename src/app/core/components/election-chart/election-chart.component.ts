@@ -43,7 +43,7 @@ export class ElectionChartComponent implements OnInit, AfterViewInit, OnChanges 
     if (!ctx) return;
 
     const labels = this.candidates.map(candidate => candidate.name);
-    const data = this.candidates.map(candidate => candidate.voters.length);  // Pastikan data yang dipakai sesuai dengan struktur input
+    const data = this.candidates.map(candidate => candidate.voteCount);  // Pastikan data yang dipakai sesuai dengan struktur input
 
 
     this.chart = new Chart(ctx, {
@@ -91,7 +91,7 @@ export class ElectionChartComponent implements OnInit, AfterViewInit, OnChanges 
   private updateChart() {
     if (this.chart) {
       const labels = this.candidates.map(candidate => candidate.name);
-      const data = this.candidates.map(candidate => candidate.voters.length);  // Pastikan konsistensi data
+      const data = this.candidates.map(candidate => candidate.voteCount);  // Pastikan konsistensi data
 
       this.chart.data.labels = labels;
       this.chart.data.datasets[0].data = data;

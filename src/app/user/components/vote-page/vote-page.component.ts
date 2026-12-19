@@ -59,9 +59,8 @@ export class VotePageComponent implements OnInit {
   fetchElectionData(accessCode: string, authToken: string): void {
     this.electionService.getElectionData(accessCode, authToken).subscribe({
       next: (response) => {
-        console.log(response);
 
-        if (response.status === 'ONGOING') {
+        if (response.status === 'ONGOING' && !response.data.hasVoted) {
           this.candidates = response.data.candidates;
           this.idElection = response.data._id;
           this.SelectionCount = response.data.requiredVotes;
@@ -69,16 +68,12 @@ export class VotePageComponent implements OnInit {
 
         } else if (response.status === 'PENDING') {
           this.isLoading = true;
-        } else if (response.status === 'COMPLETED') {
-          alert(
-            'Election have be done. You will be redirected to the election result page.'
-          );
+        } else if (response.status === 'COMPLETED' || response.data.hasVoted) {
           this.idElection = response.data._id;
-          console.log(this.idElection);
 
 
 
-          this.router.navigate(['election-result/', this.idElection]);
+          this.router.navigate(['/election-result', this.idElection]);
         } else {
           this.errorMessage = 'Invalid election status.';
         }
@@ -149,15 +144,15 @@ export class VotePageComponent implements OnInit {
         .submitVote(this.selectedCandidates, this.idElection, this.authToken)
         .subscribe({
           next: () => {
-            this.router.navigate(['election-result/', this.idElection]);
+            this.router.navigate(['/election-result', this.idElection]);
           },
           error: (error) => {
-            if (error.error.message == 'User has already voted') {
+            if (error.status === 409) {
               // Show alert before navigating
               alert(
-                'You have already voted. You will be redirected to the election result page.'
+                'Pemungutan suara selesai atau suara sudah tercatat.'
               );
-              this.router.navigate(['election-result/', this.idElection]);
+              this.router.navigate(['/election-result', this.idElection]);
             }
             this.errorMessage =
               'Failed to submit your vote. Please try again later.';

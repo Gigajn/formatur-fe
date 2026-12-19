@@ -1,3 +1,7 @@
+import { isDevMode } from '@angular/core';
+
 export const environment = {
-  apiBaseUrl: 'https://formatur-be.vercel.app/api/v1'
+  apiBaseUrl: isDevMode()
+    ? 'http://localhost:5000/api/v1'
+    : 'https://formatur-be.vercel.app/api/v1'
 };
