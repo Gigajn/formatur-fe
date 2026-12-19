@@ -6,7 +6,7 @@
       width="1800"
       height="900"
       alt="Musycab XXI IMM Djazman Al-Kindi"
-    /><a routerLink="/admin">← Dasbor</a>
+    /><a routerLink="/admin">← Dashboard</a>
   </nav>
 </header>
 <main>
@@ -116,7 +116,7 @@
             [(ngModel)]="draft.endDate"
         /></label>
         <p class="wide">
-          Klik Buka di dasbor untuk mengunci draf. Peserta hanya dapat memilih
+          Klik Buka di Dashboard untuk mengunci draf. Peserta hanya dapat memilih
           mulai waktu pembukaan hingga sebelum waktu selesai (WIB). Panitia
           dapat menutup lebih awal.
         </p>
@@ -381,7 +381,7 @@
           <p>Masukkan nomor identitas Anda setelah memindai.</p>
           <button (click)="card.close()">Tutup</button>
         </dialog>
-        <section><a routerLink="/admin">Kembali ke dasbor →</a></section>
+        <section><a routerLink="/admin">Kembali ke Dashboard →</a></section>
       } @else {
         <p>Simpan draf untuk mulai mendaftarkan pemilih.</p>
         <button class="primary" (click)="switchTab(1)">
