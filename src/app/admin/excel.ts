@@ -1,15 +1,4 @@
-export const calon = [
-  'Nomor',
-  'Nama',
-  'NIA',
-  'NBM',
-  'Komisariat',
-  'Kampus',
-  'Organisasi',
-  'Perkaderan',
-  'Visi',
-  'Misi',
-];
+export const calon = ['Nama', 'Komisariat', 'Visi', 'Misi'];
 export const pemilih = ['Identitas', 'Nama', 'Komisariat'];
 import writeExcel from 'write-excel-file/browser';
 import { unzipSync, strFromU8 } from 'fflate';
@@ -98,16 +87,17 @@ export async function parse(file: File, candidate: boolean) {
       values[col] = value.trim();
     }
     if (!i) {
-      if (header.some((v, j) => values[j] !== v))
+      if (
+        header.some(
+          (v, j) =>
+            values[j] !== v && (candidate || j !== 2 || values[j] !== ''),
+        )
+      )
         throw Error('Judul kolom tidak sesuai templat.');
       return;
     }
     if (!values.some(Boolean)) return;
-    if (
-      !values[0] ||
-      !values[1] ||
-      (candidate && (!/^\d+$/.test(values[0]) || Number(values[0]) < 1))
-    )
+    if (candidate ? values.some((v) => !v) : !values[0] || !values[1])
       throw Error(
         'Data wajib belum lengkap pada baris ' + row.getAttribute('r'),
       );
