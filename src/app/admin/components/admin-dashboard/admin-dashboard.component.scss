@@ -1,12 +1,12 @@
 :host {
   display: block;
   min-height: 100vh;
-  background: #f3f6fa;
-  color: #132945;
-  font: 14px/1.5 system-ui;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 var(--font);
 }
 header {
-  background: #112845;
+  background: linear-gradient(110deg, #580519, #a91028 70%, #7a091c);
   color: white;
 }
 main,
@@ -55,11 +55,11 @@ small {
   display: block;
   font-weight: 700;
   letter-spacing: 1.8px;
-  color: #077765;
+  color: var(--red);
   font-size: 11px;
 }
 nav small {
-  color: #8adecf;
+  color: var(--gold);
   font-size: 9px;
 }
 button,
@@ -75,31 +75,31 @@ select {
 }
 button:hover,
 a:hover {
-  border-color: #008478;
+  border-color: var(--red);
 }
 nav button {
   background: transparent;
   border-color: transparent;
-  color: #d7dfec;
+  color: #ffebeb;
 }
 nav .selected {
   background: #ffffff18;
-  color: #85eed6;
+  color: var(--gold);
 }
 a,
 .primary {
-  background: #087563;
+  background: var(--red);
   color: white;
   border-color: transparent;
 }
 a:hover,
 .primary:hover {
-  background: #08594f;
+  background: var(--wine);
 }
 .edit,
 .edit:hover {
-  background: #eef5ff;
-  color: #285599;
+  background: #ffe9e8;
+  color: #8c1220;
 }
 .danger,
 [role='alert'] {
@@ -136,7 +136,7 @@ h3 {
 span {
   display: block;
   font-size: 13px;
-  color: #596c82;
+  color: #6a5057;
 }
 .metrics {
   display: grid;
@@ -159,11 +159,11 @@ form,
   margin-top: 9px;
 }
 .metrics div:last-child {
-  background: #143354;
+  background: linear-gradient(115deg, #74081d, #b6192c);
   color: white;
 }
 .metrics div:last-child span {
-  color: #d0e7ff;
+  color: #fff4de;
 }
 progress {
   display: block;
@@ -178,7 +178,7 @@ progress::-webkit-progress-bar {
   background: #dfebef;
 }
 progress::-webkit-progress-value {
-  background: #27b59f;
+  background: #e98a29;
 }
 .title {
   flex: 1;
@@ -228,7 +228,7 @@ label input {
   width: 100%;
 }
 [role='status'] {
-  color: #087563;
+  color: var(--red);
 }
 @media (max-width: 800px) {
   .metrics {
@@ -240,7 +240,8 @@ label input {
     padding: 15px;
   }
   .brand {
-    width: 100%;
+    width: 148px;
+    margin-right: auto;
   }
   .profile {
     display: none;
@@ -263,5 +264,67 @@ label input {
   }
   .participation {
     width: 100%;
+  }
+}
+.brand {
+  width: 170px;
+  border-radius: 12px;
+}
+nav {
+  gap: 9px;
+}
+.metrics div,
+article,
+form {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffffffd9;
+  box-shadow: 0 10px 30px #6a10200b;
+  transition:
+    box-shadow 0.25s,
+    transform 0.25s;
+}
+.metrics div:hover,
+article:hover {
+  box-shadow: 0 14px 35px #6a102019;
+  transform: translateY(-2px);
+}
+main,
+.results,
+form,
+article {
+  animation: arrive 0.3s ease-out both;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 800px) {
+  nav {
+    justify-content: center;
+  }
+  .brand {
+    margin: auto 30%;
+    width: 145px;
+  }
+  .metrics div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  input[type='search'],
+  select {
+    flex: 1 1 130px;
+    width: 100%;
+  }
+  .actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .actions button,
+  .actions a {
+    flex: auto;
+    padding: 9px;
   }
 }

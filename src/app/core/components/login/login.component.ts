@@ -14,6 +14,7 @@ import { firstValueFrom } from 'rxjs';
 export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
+  reveal = false;
   username = '';
   password = '';
   errorMessage = '';

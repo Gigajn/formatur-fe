@@ -1,438 +1,104 @@
-<div
-  [class.dark]="isDarkMode"
-  class="min-h-screen transition-colors duration-300"
-  [ngClass]="{
-    'bg-gray-100 text-gray-800': !isDarkMode,
-    'bg-gray-900 text-gray-200': isDarkMode
-  }"
->
-  <!-- Fixed Header -->
-  <header
-    class="fixed top-0 left-0 right-0 z-50 px-4 py-4 shadow-lg"
-    [ngClass]="{
-      'bg-white': !isDarkMode,
-      'bg-gray-800': isDarkMode
-    }"
-  >
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-      <div class="flex items-center space-x-4">
-        <h1 class="text-xl font-semibold"></h1>
-      </div>
-
-      <!-- Theme Toggle -->
-      <button
-        (click)="toggleTheme()"
-        class="p-2 rounded-full focus:outline-none"
-        [ngClass]="{
-          'hover:bg-gray-200': !isDarkMode,
-          'hover:bg-gray-700': isDarkMode
-        }"
-      >
-        <svg
-          *ngIf="!isDarkMode"
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-          />
-        </svg>
-        <svg
-          *ngIf="isDarkMode"
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-          />
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="pt-24 flex justify-center items-center py-12">
-    <div class="flex flex-col items-center gap-10">
-      <!-- Loading Text with Animated Dots -->
-      <span class="text-xl text-gray-700 font-medium">
-        Mohon Menunggu<span class="animate-dots"></span>
-      </span>
-      <!-- Spinning Circle with Enhanced Styling -->
-      <div class="relative flex justify-center items-center">
-        <svg
-          class="animate-spin h-20 w-20"
-          [ngClass]="{
-            'text-blue-400': !isDarkMode,
-            'text-blue-700': isDarkMode
-          }"
-          viewBox="0 0 24 24"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <circle
-            class="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            stroke-width="4"
-          ></circle>
-          <path
-            class="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
-      </div>
-
-      <!-- Additional message for UX improvement -->
-      <span class="text-sm text-gray-500"
-        >Pemilihan belum dimulai oleh admin, harap sabar...</span
-      >
-    </div>
-  </div>
-
-  <!-- Error Message -->
-  <div *ngIf="errorMessage" class="rounded-md bg-red-50 p-4 mb-4">
-    <div class="flex">
-      <div class="flex-shrink-0">
-        <svg
-          class="h-5 w-5 text-red-400"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-        >
-          <path
-            fill-rule="evenodd"
-            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-            clip-rule="evenodd"
-          />
-        </svg>
-      </div>
-      <div class="ml-3">
-        <p class="text-sm text-red-700">{{ errorMessage }}</p>
-      </div>
-    </div>
-  </div>
-
-  <div
-    *ngIf="!isLoading && !errorMessage"
-    class="container mx-auto px-4 py-8 min-h-screen pt-24"
-  >
-    <!-- Header Section with better typography and spacing -->
-    <header class="text-center mb-12">
-      <h1
-        class="text-3xl md:text-4xl lg:text-5xl font-bold bg-gradient-to-r  bg-clip-text text-transparent mb-4"
-        [ngClass]="{
-          'from-blue-600 to-blue-800': !isDarkMode,
-          'from-gray-100 to-gray-400': isDarkMode
-        }"
-      >
-        FORMATUR IMM FAST 2024
-      </h1>
-      <p class="text-lg max-w-2xl mx-auto"
-      [ngClass]="{
-        'text-gray-600': !isDarkMode,
-        'text-gray-300': isDarkMode
-      }">
-
-      </p>
-    </header>
-
-    <!-- Candidates Grid with improved responsive layout -->
-    <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 md:gap-8 pb-40"
-    >
-      <div
-        *ngFor="let candidate of candidates"
-        class="group relative rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-[1.02]"
-        [ngClass]="{
-          'bg-white': !isDarkMode,
-          'bg-gray-300': isDarkMode
-        }"
-        [class.ring-4]="selectedCandidates.includes(candidate._id)"
-        [class.ring-blue-500]="selectedCandidates.includes(candidate._id)"
-        (click)="toggleSelection(candidate._id)"
-        [attr.disabled]="selectedCandidates.length == SelectionCount ? true : null"
-      >
-        <!-- Improved Image Container -->
-        <div class="aspect-[4/3] overflow-hidden">
-          <img
-            *ngIf="candidate.photoPath"
-            [src]="candidate.photoPath"
-            [alt]="candidate.name"
-            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-          />
-          <div
-            *ngIf="!candidate.photoPath"
-            class="w-full h-full flex items-center justify-center"
-            [ngClass]="{
-              'bg-gray-100': !isDarkMode,
-              'bg-gray-700': isDarkMode
-            }"
-          >
-            <svg
-              class="w-16 h-16 text-gray-400"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="1.5"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6a2 2 0 100-4 2 2 0 000 4z"
-              />
-            </svg>
-          </div>
-        </div>
-
-        <!-- Improved Content Section -->
-        <div class="p-6">
-          <h2
-            class="text-xl font-semibold text-gray-900 dark:text-white mb-2 line-clamp-2"
-          >
-            {{ candidate.name }}
-          </h2>
-          <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
-            ID: {{ candidate.identityNumber }}
-          </p>
-
-          <!-- Selection Indicator -->
-          <div
-            *ngIf="selectedCandidates.includes(candidate._id)"
-            class="absolute top-4 right-4 bg-blue-500 text-white p-2 rounded-full shadow-lg"
-          >
-            <svg
-              class="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-          </div>
-
-          <!-- Lihat detail Button -->
+<header>
+  <nav>
+    <img
+      src="imm.webp"
+      width="2103"
+      height="837"
+      alt="Musycab XXI IMM Djazman Al-Kindi"
+    /><button (click)="logout()">Keluar</button>
+  </nav>
+</header>
+<main>
+  <small>SURAT SUARA</small>
+  <h1>{{ poll?.name || 'Pemilihan Formatur' }}</h1>
+  @if (busy) {
+    <p role="status">Memproses…</p>
+  }
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+    <button (click)="load()">Perbarui</button>
+  }
+  @if (poll?.status === 'PENDING') {
+    <p>Panitia belum membuka pemilihan ini.</p>
+    <button (click)="load()" [disabled]="busy">Periksa status</button>
+  }
+  @if (poll?.status === 'ONGOING' && !poll.hasVoted) {
+    <p>{{ poll.description }}</p>
+    <p>
+      Pilih tepat <b>{{ poll.requiredVotes }} kandidat</b>. Periksa kembali
+      pilihan Anda sebelum mengirim.
+    </p>
+    <div class="grid-list">
+      @for (c of poll.candidates; track c._id; let i = $index) {
+        <article [class.chosen]="selected.includes(c._id)">
+          @if (c.photoPath) {
+            <img class="portrait" [src]="c.photoPath" alt="" loading="lazy" />
+          } @else {
+            <div class="portrait" aria-hidden="true">{{ c.name[0] }}</div>
+          }
+          <small>KANDIDAT {{ i + 1 }}</small>
+          <h2>{{ c.name }}</h2>
           <button
-            (click)="showDetails(candidate, $event)"
-            class="w-full mt-4 px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200 flex items-center justify-center gap-2"
+            class="choice"
+            [attr.aria-pressed]="selected.includes(c._id)"
+            [disabled]="
+              busy ||
+              (selected.length === poll.requiredVotes &&
+                !selected.includes(c._id))
+            "
+            (click)="toggle(c._id)"
           >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-              />
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-              />
-            </svg>
-            Lihat detail
+            {{ selected.includes(c._id) ? 'Terpilih · Batalkan' : 'Pilih' }}
+            {{ c.name }}
           </button>
-        </div>
-      </div>
+          <button (click)="detail = c; profile.showModal()">
+            Lihat profil
+          </button>
+        </article>
+      }
     </div>
-
-    <!-- Improved Modal -->
-    <div
-      *ngIf="showDetailModal && selectedDetail"
-      class="fixed inset-0 z-50 overflow-y-scroll"
-      [class.opacity-0]="!showDetailModal"
-      role="dialog"
-      aria-modal="true"
-    >
-      <div
-        class="min-h-screen px-4 text-center flex items-center justify-center"
+    <footer>
+      <strong aria-live="polite"
+        >{{ selected.length }} dari {{ poll.requiredVotes }} dipilih</strong
       >
-        <!-- Backdrop -->
-        <div
-          class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
-          (click)="closeModal()"
-        ></div>
-
-        <!-- Modal Content -->
-        <div
-          class="relative rounded-2xl max-w-2xl w-full mx-auto p-6 md:p-8 shadow-xl transform transition-all"
-          [ngClass]="{
-            'bg-white': !isDarkMode,
-            'bg-gray-300': isDarkMode
-          }"
-          (click)="$event.stopPropagation()"
-        >
-          <!-- Modal Header -->
-          <div class="flex items-center justify-between mb-6">
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
-              {{ selectedDetail.name }}
-            </h3>
-            <button
-              (click)="closeModal()"
-              class="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-white"
-            >
-              <svg
-                class="w-6 h-6"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-
-          <!-- Modal Body -->
-          <div class="space-y-6">
-            <!-- Image Section -->
-            <div
-              class="aspect-video rounded-xl overflow-hidden bg-gray-100 dark:bg-gray-700"
-              [ngClass]="{
-                'bg-gray-50': !isDarkMode,
-                'bg-gray-100': isDarkMode
-              }"
-            >
-              <img
-                [src]="selectedDetail.photoPath"
-                [alt]="selectedDetail.name"
-                class="w-full h-full object-contain"
-              />
-            </div>
-
-            <!-- Details Sections -->
-            <div class="grid md:grid-cols-2 gap-6 text-left">
-              <div class="space-y-4">
-                <div>
-                  <h4
-                    class="text-lg font-semibold text-gray-900 dark:text-white mb-2"
-                  >
-                    Vision
-                  </h4>
-                  <p class="text-gray-600 dark:text-gray-300">
-                    {{ selectedDetail.vision }}
-                  </p>
-                </div>
-                <div>
-                  <h4
-                    class="text-lg font-semibold text-gray-900 dark:text-white mb-2"
-                  >
-                    Mission
-                  </h4>
-                  <p class="text-gray-600 dark:text-gray-300">
-                    {{ selectedDetail.mission }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Additional Info -->
-              <div *ngIf="selectedDetail?.additionalInfo?.length">
-                <h4
-                  class="text-lg font-semibold text-gray-900 dark:text-white mb-4"
-                >
-                  Informasi tambahan
-                </h4>
-                <div class="space-y-2">
-                  <div
-                    *ngFor="let item of selectedDetail.additionalInfo"
-                    class=" p-3 rounded-lg"
-                    [ngClass]="{
-                      'bg-gray-50': !isDarkMode,
-                      'bg-gray-200': isDarkMode
-                    }"
-                  >
-                    <span class="font-medium text-gray-700 dark:text-gray-200"
-                      >{{ item.name }}:</span
-                    >
-                    <span class="ml-2 text-gray-600 dark:text-gray-300">{{
-                      item.value
-                    }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Modal Footer -->
-          <div class="flex justify-end space-x-4">
-            <button
-              (click)="closeModal()"
-              class="px-6 py-2.5 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors duration-200"
-            >
-              Close
-            </button>
-            <button
-              (click)="toggleSelection(selectedDetail._id); closeModal()"
-              class="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-            >
-              Select Candidate
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Section -->
-    <div
-      class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-lg border-t dark:border-gray-700 p-4"
-    >
-      <div
-        class="container mx-auto flex flex-col md:flex-row items-center justify-between gap-4"
+      <button
+        class="primary"
+        [disabled]="busy || selected.length !== poll.requiredVotes"
+        (click)="review.showModal()"
       >
-        <!-- Selection Status -->
-        <div class="text-center md:text-left">
-          <p class="text-gray-600 dark:text-gray-300">
-            Dipilih: {{ selectedCandidates.length }} dari
-            {{ SelectionCount }} yang ditetapkan
-          </p>
-          <p
-            *ngIf="selectedCandidates.length != SelectionCount"
-            class="text-red-500 text-sm"
-          >
-            Harap pilih {{ SelectionCount - selectedCandidates.length }} lebih banyak kandidat
-          </p>
-        </div>
-
-        <!-- Submit Button -->
-        <button
-          (click)="submitVote()"
-          [disabled]="selectedCandidates.length != SelectionCount"
-          class="w-full md:w-auto px-8 py-3 rounded-lg font-semibold text-white transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-          [ngClass]="{
-            'bg-blue-600 hover:bg-blue-700':
-              selectedCandidates.length == SelectionCount,
-            'bg-gray-400': selectedCandidates.length != SelectionCount
-          }"
-        >
+        Periksa pilihan
+      </button>
+    </footer>
+    <dialog #review aria-label="Konfirmasi suara">
+      <h2>Konfirmasi pilihan</h2>
+      @for (c of poll.candidates; track c._id) {
+        @if (selected.includes(c._id)) {
+          <p>{{ c.name }}</p>
+        }
+      }
+      <p>Suara yang sudah dikirim tidak dapat diubah.</p>
+      <div class="tools">
+        <button (click)="review.close()">Kembali</button
+        ><button class="primary" (click)="review.close(); send()">
           Kirim suara
         </button>
       </div>
-    </div>
-  </div>
-</div>
+    </dialog>
+    <dialog #profile aria-label="Profil kandidat">
+      @if (detail) {
+        <h2>{{ detail.name }}</h2>
+        <p>{{ detail.identityNumber }}</p>
+        <b>Visi</b>
+        <p>{{ detail.vision || 'Belum tersedia' }}</p>
+        <b>Misi</b>
+        <p>{{ detail.mission || 'Belum tersedia' }}</p>
+        @for (info of detail.additionalInfo; track $index) {
+          <p>
+            <b>{{ info.name }}</b> {{ info.value }}
+          </p>
+        }
+      }
+      <button (click)="profile.close()">Tutup</button>
+    </dialog>
+  }
+</main>

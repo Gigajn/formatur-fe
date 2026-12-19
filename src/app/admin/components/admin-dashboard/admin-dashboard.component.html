@@ -1,6 +1,12 @@
 <header>
   <nav>
-    <b class="brand"><i>✓</i> Formatur</b>
+    <img
+      class="brand"
+      src="imm.webp"
+      width="2103"
+      height="837"
+      alt="Musycab XXI IMM Djazman Al-Kindi"
+    />
     <button [class.selected]="!team" (click)="load(false)">Pemilihan</button>
     @if (profile.role === 'SUPERADMIN') {
       <button [class.selected]="team" (click)="load(true)">Tim admin</button>
@@ -58,8 +64,7 @@
     @for (a of admins; track a._id) {
       <article>
         <div>
-          <strong>{{ a.name }}</strong
-          ><span>{{ a.identityNumber }}</span>
+          <strong>{{ a.name }}</strong><span>{{ a.identityNumber }}</span>
         </div>
         <span>{{
           a.lastLogin

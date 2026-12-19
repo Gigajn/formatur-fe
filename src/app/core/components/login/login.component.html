@@ -1,66 +1,94 @@
 <main>
+  <div class="sun" aria-hidden="true"></div>
   <section>
-    <strong><i>✓</i> Formatur</strong>
-    <div>
-      <svg viewBox="0 0 360 245" aria-hidden="true">
-        <g stroke="#51978f" fill="none" opacity=".55">
-          <circle cx="175" cy="125" r="109" />
-          <circle cx="175" cy="125" r="93" />
-          <path d="M28 98h18m-9-9v18m260-50h26m-13-13v26M41 188h12m-6-6v12" />
-        </g>
-        <path fill="#63e2c2" d="M69 137l137-30 85 29-138 36z" />
-        <path fill="#28b69e" d="M69 137l84 30v67l-84-32z" />
-        <path fill="#158b81" d="M153 167l138-31v65l-138 33z" />
+    <p class="eyebrow">Musycab XXI · Yogyakarta</p>
+    <h1>Pemilihan<br /><em>Formatur</em></h1>
+    <p>PC IMM Djazman Al-Kindi<br />Kota Yogyakarta</p>
+    <div class="date">24–27 Desember 2026</div>
+    <svg viewBox="0 0 540 225" aria-hidden="true">
+      <g
+        stroke="currentColor"
+        fill="none"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      >
         <path
-          stroke="#123451"
-          stroke-width="8"
-          stroke-linecap="round"
-          d="M122 147l115-25"
+          d="M0 211H540M30 217H500M65 223H449M0 183L28 166L60 183H0M10 183V209M50 183V209M52 199L95 171L132 193M78 182L92 154H105L119 182M98 154V139M138 210V178H163V210M142 178L151 162L159 178M180 211V195H219M323 195H356V211M376 211V168H397V211M372 168L386 145L402 168ZM407 211V188L437 165L473 188V211M413 186H468M478 195L518 166L540 181M493 186V211M530 180V211"
         />
-        <g transform="rotate(-12 170 80)">
-          <rect x="121" y="21" width="98" height="116" rx="6" fill="#f6f5ec" />
-          <circle cx="170" cy="66" r="25" fill="#caefe4" />
-          <path
-            d="M158 66l9 9 17-19"
-            stroke="#047669"
-            stroke-width="7"
-            fill="none"
-            stroke-linecap="round"
-          />
-          <path stroke="#91acbb" stroke-width="5" d="M140 105h61m-61 12h40" />
-        </g>
-      </svg>
-      <h1>Satu pilihan,<br /><em>suara bersama.</em></h1>
-    </div>
-    <small>PLATFORM PEMILIHAN DIGITAL</small>
+        <path
+          d="M204 211V204H217V196H228L234 174V158H230V151H238V143H233V136H241L253 87V77H248V69H255V61H259L268 20V6L272 20L281 61H285V69H292V77H287V87L299 136H307V143H302V151H310V158H306V174L312 196H323V204H336V211Z"
+          fill="#660a1f"
+        />
+        <path
+          d="M217 204H323M228 196H312M234 174H306M234 158H306M238 151H302M238 143H302M241 136H299M253 87H287M253 77H287M255 69H285M259 61H281M261 88L252 136M279 88L288 136M270 88V136M246 182H294V190H246ZM256 166H284M264 61L270 24L276 61"
+        />
+        <circle cx="270" cy="111" r="8" />
+        <path
+          opacity=".65"
+          d="M135 140A140 140 0 0 1 241 49M299 49A140 140 0 0 1 405 140M163 140A110 110 0 0 1 234 78M306 78A110 110 0 0 1 377 140"
+          stroke-dasharray="4 5"
+        />
+      </g>
+    </svg>
   </section>
   <form #login="ngForm" (ngSubmit)="login.valid && onLogin()">
+    <img
+      src="imm.webp"
+      alt="Musycab XXI PC IMM Djazman Al-Kindi Kota Yogyakarta 2026"
+      width="2103"
+      height="837"
+    />
     <h2>Masuk ke Formatur</h2>
     <p>Gunakan identitas yang terdaftar di panitia.</p>
-    <label
-      >Nomor identitas<input
-        name="identity"
-        autocomplete="username"
-        required
-        [(ngModel)]="username"
-        placeholder="Masukkan nomor identitas"
-    /></label>
-    <label
-      >Kode akses atau kata sandi<input
+    <label for="identity">Nomor identitas</label>
+    <input
+      id="identity"
+      name="identity"
+      autocomplete="username"
+      required
+      [(ngModel)]="username"
+      placeholder="Masukkan nomor identitas"
+    />
+    <label for="password">Kode akses atau kata sandi</label>
+    <div class="password">
+      <input
+        id="password"
         name="password"
-        type="password"
+        [type]="reveal ? 'text' : 'password'"
         required
         autocomplete="current-password"
         [(ngModel)]="password"
-        placeholder="Masukkan kode atau kata sandi"
-    /></label>
+        placeholder="Kode akses atau kata sandi"
+      />
+      <button
+        type="button"
+        [attr.aria-pressed]="reveal"
+        aria-label="Tampilkan kata sandi"
+        (click)="reveal = !reveal"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+          @if (reveal) {
+            <path d="M3 3L21 21" />
+          }
+        </svg>
+      </button>
+    </div>
     @if (errorMessage) {
       <p role="alert">{{ errorMessage }}</p>
     }
-    <button [disabled]="isLoading">
+    <button class="submit" [disabled]="isLoading">
       {{ isLoading ? 'Memeriksa…' : 'Masuk →' }}
     </button>
-    <p>
+    <p class="help">
       Pemilih menggunakan kode akses dari panitia. Admin menggunakan kata sandi
       akun.
     </p>

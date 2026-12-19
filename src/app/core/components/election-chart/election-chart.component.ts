@@ -38,6 +38,7 @@ export class ElectionChartComponent implements OnInit, AfterViewInit, OnChanges 
     this.createChart();  // Memastikan chart hanya dibuat setelah elemen canvas tersedia
   }
 
+  ngOnDestroy() { this.chart?.destroy(); }
   private createChart() {
     const ctx = this.electionChart.nativeElement.getContext('2d');
     if (!ctx) return;
@@ -54,20 +55,21 @@ export class ElectionChartComponent implements OnInit, AfterViewInit, OnChanges 
           label: 'Jumlah Pemilih',
           data: data,
           backgroundColor: [
-            'rgba(75, 192, 192, 0.6)',
-            'rgba(255, 99, 132, 0.6)',
-            'rgba(54, 162, 235, 0.6)'
+            'rgba(162, 18, 40, 0.6)',
+            'rgba(227, 145, 27, 0.6)',
+            'rgba(91, 38, 65, 0.6)'
           ],
           borderColor: [
-            'rgba(75, 192, 192, 1)',
-            'rgba(255, 99, 132, 1)',
-            'rgba(54, 162, 235, 1)'
+            'rgba(162, 18, 40, 1)',
+            'rgba(227, 145, 27, 1)',
+            'rgba(91, 38, 65, 1)'
           ],
           borderWidth: 1
         }]
       },
       options: {
         responsive: true,
+        animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : {duration:450},
         maintainAspectRatio: false,
         scales: {
           y: {

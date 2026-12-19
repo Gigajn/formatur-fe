@@ -1,4 +1,60 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+:root {
+  --red: #a41127;
+  --wine: #590717;
+  --ink: #321b24;
+  --gold: #ffcf84;
+  --paper:
+    radial-gradient(ellipse at 100% 20%, #ffdcad88, transparent 43%),
+    radial-gradient(ellipse at 3% 45%, #fbb1b077, transparent 54%), #faf5f3;
+  --glass: linear-gradient(120deg, #fffffff0, #ffffffad);
+  --font: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+body {
+  font-family: var(--font);
+  color: var(--ink);
+}
+:where(button, a, input, select, textarea) {
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.18s;
+  scroll-margin: 80px;
+}
+:where(button, a) {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+:where(button, a):active:not(:disabled) {
+  transform: scale(0.97);
+}
+:focus-visible {
+  outline: 3px solid #c0411d;
+  outline-offset: 3px;
+}
+header :focus-visible {
+  outline-color: #ffd379;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

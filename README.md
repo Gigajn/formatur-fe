@@ -13,3 +13,7 @@ Aplikasi pemilihan Angular 19. Gunakan Node.js 22 dan jalankan `npm ci`, lalu `n
 ## Rilis
 
 Jalankan `npm run build`. Sajikan `dist/noirw/browser` dengan fallback SPA ke `index.html`. Rilis setelah API PostgreSQL siap. Verifikasi login kedua peran, pendaftaran, pengiriman satu suara, dan tampilan hasil dari ponsel.
+
+## Identitas visual
+
+Logo [Musycab XXI PC IMM Djazman Al-Kindi Kota Yogyakarta 2026](https://www.mu.or.id/media/images/2026/12/1436b1c76592a893.png?location=2&width=&height=&quality=90&fit=1) disimpan di `public/imm.webp`. Teks menggunakan Plus Jakarta Sans yang disajikan secara lokal. Animasi antarmuka dan grafik mengikuti preferensi pengurangan gerakan di perangkat pengguna.
