@@ -13,8 +13,8 @@ export class UserService {
 
   constructor(private http: HttpClient) { }
 
-  getUsers(authToken: string): Observable<any[]> {
-    return this.http.get<any[]>(this.apiUrl,      {
+  getUsers(authToken: string): Observable<{data: any[]}> {
+    return this.http.get<{data:any[]}>(this.apiUrl,      {
       headers: {
         Authorization: `Bearer ${authToken}`, // Kirim token JWT di header
       },
@@ -41,8 +41,8 @@ export class UserService {
     return this.http.delete<any>(`${this.apiUrl}/${id}`);
   }
 
-  searchUsers(query: string): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/search?q=${query}`);
+  searchUsers(query: string): Observable<{data: any[]}> {
+    return this.http.get<{data:any[]}>(`${this.apiUrl}/search?q=${query}`);
   }
 
   getCurrentUser(): Observable<any> {

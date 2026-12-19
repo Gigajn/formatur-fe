@@ -1,0 +1,38 @@
+main {
+  max-width: 940px;
+}
+label {
+  flex: 1 1 42%;
+}
+.wide,
+fieldset,
+textarea {
+  width: 100%;
+}
+textarea {
+  display: block;
+  border: 1px solid #d9e1ea;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 6px;
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 16px;
+  background: #fff6efad;
+  border-radius: 12px;
+}
+aside:not(:empty) {
+  position: sticky;
+  top: 6px;
+  background: #dcf7ed;
+  color: #095948;
+  padding: 14px;
+  z-index: 1;
+  border-radius: 10px;
+}
+form h2:not(:first-child) {
+  margin-top: 26px;
+}

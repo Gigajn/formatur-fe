@@ -1,165 +1,195 @@
-<div
-  [class.dark]="isDarkMode"
-  class="min-h-screen flex flex-col px-4 py-8 transition-colors duration-300"
-  [ngClass]="{
-    'bg-gray-100 text-gray-800': !isDarkMode,
-    'bg-gray-900 text-gray-200': isDarkMode
-  }"
->
-  <!-- Fixed Header-->
-  <header
-    class="fixed top-0 left-0 right-0 z-50 px-4 py-4 shadow-lg"
-    [ngClass]="{
-      'bg-white': !isDarkMode,
-      'bg-gray-800': isDarkMode
-    }"
-  >
-    <div class="max-w-7xl mx-auto flex justify-between items-center">
-      <div class="flex items-center space-x-4">
-        <h1 class="text-xl font-semibold">{{ name }}</h1>
-      </div>
-
-      <!-- Theme Toggle -->
-      <button
-        (click)="toggleTheme()"
-        class="p-2 rounded-full focus:outline-none"
-        [ngClass]="{
-          'hover:bg-gray-200': !isDarkMode,
-          'hover:bg-gray-700': isDarkMode
-        }"
-      >
-        <svg
-          *ngIf="!isDarkMode"
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-          />
-        </svg>
-        <svg
-          *ngIf="isDarkMode"
-          xmlns="http://www.w3.org/2000/svg"
-          class="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-          />
-        </svg>
-      </button>
-    </div>
-  </header>
-
-  <!-- Action Button -->
-  <div
-    class="max-w-7xl pt-20 mx-auto w-full mb-8 flex justify-center items-center"
-  >
-    <button
-      (click)="navigateToEventInput()"
-      class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-lg transition-colors duration-300"
-    >
-      Input Acara
-    </button>
-  </div>
-
-  <!-- Search Bar -->
-  <div class="max-w-7xl mx-auto w-full mb-8">
-    <input
-      type="text"
-      placeholder="Search acara..."
-      class="w-full p-3 rounded-lg shadow-sm transition-colors duration-300 focus:outline-none focus:ring-2"
-      [ngClass]="{
-        'bg-white border-gray-300 focus:ring-blue-300': !isDarkMode,
-        'bg-gray-800 border-gray-700 focus:ring-blue-500': isDarkMode
-      }"
+<header>
+  <nav>
+    <img
+      class="brand"
+      src="imm.webp"
+      width="2103"
+      height="837"
+      alt="Musycab XXI IMM Djazman Al-Kindi"
     />
-  </div>
-
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="flex justify-center items-center py-12">
-    <div class="flex items-center space-x-3">
-      <svg class="animate-spin h-8 w-8" viewBox="0 0 24 24">
-        <circle
-          class="opacity-25"
-          cx="12"
-          cy="12"
-          r="10"
-          stroke="currentColor"
-          stroke-width="4"
-        ></circle>
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-        ></path>
-      </svg>
-      <span class="text-lg">Loading...</span>
-    </div>
-  </div>
-
-  <!-- Error Message -->
-  <div
-    *ngIf="errorMessage"
-    class="max-w-7xl mx-auto w-full p-4 rounded-lg text-center mb-8 transition-colors duration-300"
-    [ngClass]="{
-      'bg-red-100 text-red-600': !isDarkMode,
-      'bg-red-900/50 text-red-400': isDarkMode
-    }"
-  >
-    {{ errorMessage }}
-  </div>
-
-  <!-- Content Grid -->
-  <div
-    *ngIf="!isLoading && !errorMessage"
-    class="max-w-7xl mx-auto w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
-  >
-    <div
-      *ngFor="let election of elections"
-      class="rounded-lg shadow-lg overflow-hidden"
-      [ngClass]="{
-        'bg-white': !isDarkMode,
-        'bg-gray-800': isDarkMode
-      }"
+    <button [class.selected]="!team" (click)="load(false)">Pemilihan</button>
+    @if (profile.role === 'SUPERADMIN') {
+      <button [class.selected]="team" (click)="load(true)">Tim admin</button>
+    }
+    <span class="profile"
+      >{{ profile.name }}<small>{{ profile.role }}</small></span
     >
-      <div class="p-6">
-        <h2 class="text-lg font-semibold mb-4">{{ election.name }}</h2>
-        <div class="flex items-center justify-between">
-          <span
-            class="text-sm"
-            [ngClass]="{
-              'text-gray-600': !isDarkMode,
-              'text-gray-400': isDarkMode
-            }"
-          >
-            {{ election.status }}
-          </span>
-          <button
-            (click)="navigateToDetail(election._id)"
-            class="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg"
-          >
-            Detail
-          </button>
-          <button
-            (click)="deleteElection(election._id)"
-            class="bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg"
-          >
-            Delete
-          </button>
+    <button (click)="logout()">Keluar ↗</button>
+  </nav>
+</header>
+<main [attr.aria-busy]="busy">
+  <section>
+    <div>
+      <small>RUANG ADMIN</small>
+      <h1>{{ team ? 'Tim admin' : 'Dasbor pemilihan' }}</h1>
+    </div>
+    <div class="actions">
+      <button (click)="load()" [disabled]="busy">↻ Perbarui</button>
+      @if (!team) {
+        <a routerLink="/admin/manage">＋ Buat pemilihan</a>
+      }
+    </div>
+  </section>
+  @if (error) {
+    <p role="alert">{{ error }}</p>
+  }
+  <p role="status">{{ busy ? 'Memuat data…' : notice }}</p>
+  @if (team) {
+    <form #form="ngForm" (ngSubmit)="form.valid && create()">
+      <h2>Tambah admin</h2>
+      <label
+        >Nama lengkap<input required name="name" [(ngModel)]="account.name"
+      /></label>
+      <label
+        >Nomor identitas<input
+          required
+          name="id"
+          [(ngModel)]="account.identityNumber"
+      /></label>
+      <label
+        >Kata sandi<input
+          required
+          type="password"
+          minlength="12"
+          placeholder="Minimal 12 karakter"
+          autocomplete="new-password"
+          name="password"
+          [(ngModel)]="account.password"
+      /></label>
+      <button class="primary" [disabled]="busy || form.invalid">
+        Buat akun
+      </button>
+    </form>
+    <h2>Admin aktif ({{ admins.length }})</h2>
+    @for (a of admins; track a._id) {
+      <article>
+        <div>
+          <strong>{{ a.name }}</strong><span>{{ a.identityNumber }}</span>
         </div>
+        <span>{{
+          a.lastLogin
+            ? 'Terakhir masuk ' + (a.lastLogin | date: 'dd/MM/yyyy HH:mm')
+            : 'Belum pernah masuk'
+        }}</span>
+        <button class="danger" [disabled]="busy" (click)="disable(a)">
+          Nonaktifkan
+        </button>
+      </article>
+    }
+  } @else {
+    <div class="metrics">
+      <div>
+        <span>Total pemilihan</span><b>{{ polls.length }}</b>
+      </div>
+      <div>
+        <span>Sedang berlangsung</span><b>{{ active }}</b>
+      </div>
+      <div>
+        <span>Surat suara masuk</span><b>{{ votes }}</b>
+      </div>
+      <div>
+        <span>Partisipasi keseluruhan</span
+        ><b>{{ percent(votes, registered) }}%</b
+        ><progress [value]="votes" [max]="registered || 1"></progress>
       </div>
     </div>
-  </div>
-</div>
+    <section>
+      <h2>Daftar pemilihan ({{ visible.length }})</h2>
+      <div class="actions">
+        <input
+          type="search"
+          aria-label="Cari pemilihan"
+          placeholder="Cari pemilihan…"
+          [(ngModel)]="query"
+        />
+        <select aria-label="Filter status" [(ngModel)]="filter">
+          <option value="">Semua status</option>
+          @for (s of labels | keyvalue; track s.key) {
+            <option [value]="s.key">{{ s.value }}</option>
+          }
+        </select>
+      </div>
+    </section>
+    @for (p of visible; track p._id) {
+      <article>
+        <div class="title">
+          <em [class]="p.status">{{ labels[p.status] }}</em>
+          <h3>{{ p.name }}</h3>
+          <span
+            >{{ p.startDate | date: 'dd/MM/yy HH:mm' }} –
+            {{ p.endDate | date: 'dd/MM/yy HH:mm' }}</span
+          >
+          <span
+            >{{ p.creator?.name || 'Admin nonaktif' }} ·
+            {{ p.candidates.length }} kandidat</span
+          >
+        </div>
+        <div class="participation">
+          <strong>{{ percent(p.participants, p.registered) }}%</strong>
+          <progress
+            [max]="p.registered || 1"
+            [value]="p.participants"
+          ></progress>
+          <span>{{ p.participants }} dari {{ p.registered }} pemilih</span>
+        </div>
+        <div class="actions">
+          @if (p.status === 'PENDING') {
+            <button class="danger" (click)="remove(p)" [disabled]="busy">
+              Hapus
+            </button>
+            <a class="edit" [routerLink]="['/admin/manage', p._id]"
+              >Edit draf</a
+            >
+            <button
+              class="primary"
+              [disabled]="busy"
+              (click)="change(p, 'ONGOING')"
+            >
+              Buka
+            </button>
+          } @else {
+            <button
+              [attr.aria-expanded]="expanded === p._id"
+              (click)="expanded = expanded === p._id ? '' : p._id"
+            >
+              {{ expanded === p._id ? 'Sembunyikan' : 'Lihat hasil' }}
+            </button>
+            @if (p.status === 'ONGOING') {
+              <button
+                class="danger"
+                [disabled]="busy"
+                (click)="change(p, 'COMPLETED')"
+              >
+                Tutup
+              </button>
+            }
+          }
+        </div>
+        @if (expanded === p._id) {
+          <div class="results">
+            @for (c of p.candidates; track $index) {
+              <div>
+                {{ c.name }}
+                <progress
+                  [max]="p.participants || 1"
+                  [value]="c.voteCount"
+                ></progress>
+                {{ c.voteCount }} suara
+              </div>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      @if (!busy && !error) {
+        <article>
+          {{
+            polls.length
+              ? 'Tidak ada pemilihan yang cocok.'
+              : 'Belum ada pemilihan. Pilih “Buat pemilihan” untuk memulai.'
+          }}
+        </article>
+      }
+    }
+  }
+</main>

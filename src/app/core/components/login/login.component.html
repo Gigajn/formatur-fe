@@ -1,157 +1,96 @@
-<div
-  [class.dark]="isDarkMode"
-  class="min-h-screen flex items-center justify-center px-4 py-8 transition-colors duration-300"
-  [ngClass]="{
-    'bg-white text-gray-800': !isDarkMode,
-    'bg-gray-900 text-gray-200': isDarkMode
-  }"
->
-  <!-- Theme Toggle -->
-  <div class="absolute top-4 right-4 p-4">
-    <button
-    (click)="toggleTheme()"
-    class="p-2 rounded-full focus:outline-none transition-colors duration-300"
-    [ngClass]="{
-      'hover:bg-gray-200': !isDarkMode,
-      'hover:bg-gray-700': isDarkMode
-    }"
-  >
-    <svg
-      *ngIf="!isDarkMode"
-      xmlns="http://www.w3.org/2000/svg"
-      class="h-6 w-6"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        stroke-linecap="round"
+<main>
+  <div class="sun" aria-hidden="true"></div>
+  <section>
+    <p class="eyebrow">Musycab XXI · Yogyakarta</p>
+    <h1>Pemilihan<br /><em>Formatur</em></h1>
+    <p>PC IMM Djazman Al-Kindi<br />Kota Yogyakarta</p>
+    <div class="date">24–27 Desember 2026</div>
+    <svg viewBox="0 0 540 225" aria-hidden="true">
+      <g
+        stroke="currentColor"
+        fill="none"
+        stroke-width="1.4"
         stroke-linejoin="round"
-        stroke-width="2"
-        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-      />
+      >
+        <path
+          d="M0 211H540M30 217H500M65 223H449M0 183L28 166L60 183H0M10 183V209M50 183V209M52 199L95 171L132 193M78 182L92 154H105L119 182M98 154V139M138 210V178H163V210M142 178L151 162L159 178M180 211V195H219M323 195H356V211M376 211V168H397V211M372 168L386 145L402 168ZM407 211V188L437 165L473 188V211M413 186H468M478 195L518 166L540 181M493 186V211M530 180V211"
+        />
+        <path
+          d="M204 211V204H217V196H228L234 174V158H230V151H238V143H233V136H241L253 87V77H248V69H255V61H259L268 20V6L272 20L281 61H285V69H292V77H287V87L299 136H307V143H302V151H310V158H306V174L312 196H323V204H336V211Z"
+          fill="#660a1f"
+        />
+        <path
+          d="M217 204H323M228 196H312M234 174H306M234 158H306M238 151H302M238 143H302M241 136H299M253 87H287M253 77H287M255 69H285M259 61H281M261 88L252 136M279 88L288 136M270 88V136M246 182H294V190H246ZM256 166H284M264 61L270 24L276 61"
+        />
+        <circle cx="270" cy="111" r="8" />
+        <path
+          opacity=".65"
+          d="M135 140A140 140 0 0 1 241 49M299 49A140 140 0 0 1 405 140M163 140A110 110 0 0 1 234 78M306 78A110 110 0 0 1 377 140"
+          stroke-dasharray="4 5"
+        />
+      </g>
     </svg>
-    <svg
-      *ngIf="isDarkMode"
-      xmlns="http://www.w3.org/2000/svg"
-      class="h-6 w-6"
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        stroke-width="2"
-        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+  </section>
+  <form #login="ngForm" (ngSubmit)="login.valid && onLogin()">
+    <img
+      src="imm.webp"
+      alt="Musycab XXI PC IMM Djazman Al-Kindi Kota Yogyakarta 2026"
+      width="2103"
+      height="837"
+    />
+    <h2>Masuk ke Formatur</h2>
+    <p>Gunakan identitas yang terdaftar di panitia.</p>
+    <label for="identity">Nomor identitas</label>
+    <input
+      id="identity"
+      name="identity"
+      autocomplete="username"
+      required
+      [(ngModel)]="username"
+      placeholder="Masukkan nomor identitas"
+    />
+    <label for="password">Kode akses atau kata sandi</label>
+    <div class="password">
+      <input
+        id="password"
+        name="password"
+        [type]="reveal ? 'text' : 'password'"
+        required
+        autocomplete="current-password"
+        [(ngModel)]="password"
+        placeholder="Kode akses atau kata sandi"
       />
-    </svg>
-  </button>
-  </div>
-
-  <div class="w-full max-w-md">
-    <div
-      [ngClass]="{
-        'bg-gray-100 border-gray-200': !isDarkMode,
-        'bg-gray-800 border-gray-700': isDarkMode
-      }"
-      class="shadow-xl rounded-lg overflow-hidden border transition-colors duration-300"
-    >
-      <div class="p-8">
-        <h2
-          [class.text-blue-500]="!isDarkMode"
-          [class.text-blue-300]="isDarkMode"
-          class="text-3xl font-semibold text-center mb-6"
+      <button
+        type="button"
+        [attr.aria-pressed]="reveal"
+        aria-label="Tampilkan kata sandi"
+        (click)="reveal = !reveal"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="21"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
         >
-          Login to Your Account
-        </h2>
-        <!-- <p class="text-center text-sm mb-8">
-          Please log in to access your account.
-        </p> -->
-
-        <form (ngSubmit)="onLogin()" class="space-y-6">
-          <div>
-            <label for="username" class="block text-sm font-medium mb-2">
-              Identity Number
-            </label>
-            <input
-              type="text"
-              id="username"
-              [(ngModel)]="username"
-              name="username"
-              required
-              class="w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition duration-300"
-              [ngClass]="{
-                'bg-gray-50 border-gray-300 focus:ring-blue-300': !isDarkMode,
-                'bg-gray-700 border-gray-600 focus:ring-blue-500': isDarkMode
-              }"
-              placeholder="Enter your Identity Number"
-            />
-          </div>
-
-          <div>
-            <label for="password" class="block text-sm font-medium mb-2">
-              Password
-            </label>
-            <input
-              type="password"
-              id="password"
-              [(ngModel)]="password"
-              name="password"
-              required
-              class="w-full px-4 py-2 border rounded-lg shadow-sm focus:outline-none focus:ring-2 transition duration-300"
-              [ngClass]="{
-                'bg-gray-50 border-gray-300 focus:ring-blue-300': !isDarkMode,
-                'bg-gray-700 border-gray-600 focus:ring-blue-500': isDarkMode
-              }"
-              placeholder="Enter your password"
-            />
-          </div>
-
-          <button
-            type="submit"
-            [disabled]="isLoading"
-            class="w-full py-3 rounded-lg focus:outline-none focus:ring-2 transition duration-300 flex items-center justify-center"
-            [ngClass]="{
-              'bg-blue-500 text-white hover:bg-blue-600 focus:ring-blue-300':
-                !isDarkMode,
-              'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500':
-                isDarkMode
-            }"
-          >
-            <span *ngIf="!isLoading" style="color: white;">Login</span>
-            <span *ngIf="isLoading" class="flex items-center">
-              <svg class="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">
-                <circle
-                  class="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  stroke-width="4"
-                ></circle>
-                <path
-                  class="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
-              Logging In...
-            </span>
-          </button>
-        </form>
-
-        <p
-          *ngIf="errorMessage"
-          class="text-sm mt-4 text-center transition duration-300"
-          [ngClass]="{
-            'text-red-600': !isDarkMode,
-            'text-red-400': isDarkMode
-          }"
-        >
-          {{ errorMessage }}
-        </p>
-      </div>
+          <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+          <circle cx="12" cy="12" r="3" />
+          @if (reveal) {
+            <path d="M3 3L21 21" />
+          }
+        </svg>
+      </button>
     </div>
-  </div>
-</div>
+    @if (errorMessage) {
+      <p role="alert">{{ errorMessage }}</p>
+    }
+    <button class="submit" [disabled]="isLoading">
+      {{ isLoading ? 'Memeriksa…' : 'Masuk →' }}
+    </button>
+    <p class="help">
+      Pemilih menggunakan kode akses dari panitia. Admin menggunakan kata sandi
+      akun.
+    </p>
+  </form>
+</main>

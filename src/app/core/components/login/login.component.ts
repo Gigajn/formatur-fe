@@ -1,125 +1,49 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent implements OnInit {
-  username: string = '';
-  password: string = '';
-  errorMessage: string = '';
-  isLoading: boolean = false;
-  isDarkMode = false;
+export class LoginComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  reveal = false;
+  username = '';
+  password = '';
+  errorMessage = '';
+  isLoading = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
-
-  ngOnInit(): void {
-    // Ambil preferensi tema dari localStorage
-    const savedTheme = localStorage.getItem('isDarkMode');
-
-    this.isDarkMode = savedTheme === 'true';
-
-    // Cek apakah ada authToken di cookie
-    const authToken = this.authService.getAuthToken();
-
-    if (authToken) {
-      // Jika token ada, verifikasi dengan backend
-      // this.authService.setAuthToken(authToken);
-      // this.redirectToRoleBasedPage();
-    }
-  }
-
-  onLogin(): void {
-    // Input validation
-    if (!this.username || !this.password) {
-      this.errorMessage = 'Please enter both Identity Number and password';
-      return;
-    }
-
-    // Start loading
+  async onLogin() {
+    if (this.isLoading) return;
     this.isLoading = true;
     this.errorMessage = '';
-
-    // Call login service
-    this.authService.login(this.username, this.password).subscribe({
-      next: (response) => {
-        // Store authentication details
-        this.authService.setAuthToken(response.data.token);
-
-        // Call backend to fetch user role
-        this.authService.getRoleFromBackend().subscribe({
-          next: (roleResponse) => {
-            const role = roleResponse.data.role;
-
-            // Set user role in auth service
-            this.authService.setUserRole(role);
-
-            // Navigate based on role
-            if (role === 'SUPERADMIN' || role === 'ADMIN') {
-              this.router.navigate(['/admin']);
-            } else if (role === 'USER') {
-              this.authService.setAccessCode(this.password);
-
-              this.router.navigate(['/user']),
-                {
-                  queryParams: { accessCode: this.password },
-                };
-            } else {
-              this.router.navigate(['/unauthorized']);
-            }
-
-            this.isLoading = false;
-          },
-          error: (error) => {
-            this.errorMessage =
-              error.error?.message || 'Failed to retrieve user role.';
-            this.isLoading = false;
-          },
-        });
-      },
-      error: (error) => {
-        // Handle login error
-        this.errorMessage =
-          error.error?.message || 'Login failed. Please try again.';
-        this.isLoading = false;
-      },
-    });
-  }
-
-  // Redirect based on role
-  redirectToRoleBasedPage(): void {
-    // Retrieve role from auth service
-    this.authService.getRoleFromBackend().subscribe({
-      next: (roleResponse) => {
-        const role = roleResponse.data.role;
-
-        // Set user role in auth service
-        this.authService.setUserRole(role);
-
-        if (role === 'SUPERADMIN' || role === 'ADMIN') {
-          this.router.navigate(['/admin']);
-        } else if (role === 'USER') {
-          this.router.navigate(['/user'], {
-            // queryParams: { accessCode: accessCode },
-          });
-        } else {
-          this.router.navigate(['/unauthorized']);
-        }
-      },
-    });
-  }
-
-  toggleTheme(): void {
-    this.isDarkMode = !this.isDarkMode;
-    const isDarkMode = this.isDarkMode ? 'true' : 'false';
-    localStorage.setItem('isDarkMode', isDarkMode);
-    document.documentElement.classList.toggle('true', this.isDarkMode);
+    try {
+      const { data } = await firstValueFrom(
+        this.auth.login(this.username.trim(), this.password),
+      );
+      this.auth.logout();
+      this.auth.setAuthToken(data.token);
+      this.auth.setUserRole(data.user.role);
+      if (data.user.role === 'USER') this.auth.setAccessCode(this.password);
+      await this.router.navigate([
+        data.user.role === 'USER' ? '/user' : '/admin',
+      ]);
+    } catch (error: any) {
+      this.errorMessage =
+        error.status === 401
+          ? 'Identitas atau kode masuk tidak sesuai.'
+          : error.status === 429
+            ? 'Terlalu banyak percobaan. Coba lagi nanti.'
+            : 'Server tidak dapat dihubungi.';
+    } finally {
+      this.isLoading = false;
+    }
   }
 }
