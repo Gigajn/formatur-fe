@@ -4,7 +4,8 @@ import { LoginComponent } from './core/components/login/login.component';
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   {
-    path: 'election-result/:id', loadComponent: () => import('./core/components/election-result/election-result.component').then(m => m.ElectionResultComponent)
+    path: 'election-result/:id',
+    redirectTo: '/user',
   },
   {
     path: 'admin',

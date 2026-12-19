@@ -1,3 +1,4 @@
+import { Operations } from '../../../core/services/operations';
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,6 +20,35 @@ import { AuthService } from '../../../core/services/auth.service';
   styleUrls: ['./admin-dashboard.component.scss'],
 })
 export class AdminDashboardComponent {
+  private ops = inject(Operations);
+  history: { time: string; actor: string; action: string; election: string }[] =
+    [];
+  current = '';
+  password = '';
+  passwordError = '';
+  async audit(dialog: HTMLDialogElement) {
+    try {
+      this.history = await this.ops.call('/elections/audit');
+      dialog.showModal();
+    } catch {
+      this.error = 'Gagal memuat riwayat.';
+    }
+  }
+  async changePassword() {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      await this.ops.call('/auth/password', {
+        current: this.current,
+        password: this.password,
+      });
+      this.logout();
+    } catch (e: any) {
+      this.passwordError = e.error?.message || 'Gagal mengubah kata sandi.';
+    } finally {
+      this.busy = false;
+    }
+  }
   private api = inject(AdminDashboardService);
   private auth = inject(AuthService);
   private router = inject(Router);
@@ -46,8 +76,17 @@ export class AdminDashboardComponent {
         p.name.toLowerCase().includes(this.query.trim().toLowerCase()),
     );
   }
+  statusLabel(p: Poll) {
+    if (p.status !== 'ONGOING') return this.labels[p.status];
+    return Date.now() < Date.parse(p.startDate)
+      ? 'Terjadwal'
+      : Date.now() >= Date.parse(p.endDate)
+        ? 'Waktu habis · tutup rekap'
+        : 'Berlangsung';
+  }
   get active() {
-    return this.polls.filter((p) => p.status === 'ONGOING').length;
+    return this.polls.filter((p) => this.statusLabel(p) === 'Berlangsung')
+      .length;
   }
   get votes() {
     return this.polls.reduce((total, p) => total + p.participants, 0);

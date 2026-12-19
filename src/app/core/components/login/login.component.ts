@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -15,6 +16,18 @@ export class LoginComponent {
   private auth = inject(AuthService);
   private router = inject(Router);
   reveal = false;
+  paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  constructor() {
+    inject(ActivatedRoute)
+      .fragment.pipe(takeUntilDestroyed())
+      .subscribe((fragment) => {
+        const ticket = fragment || location.hash.slice(1);
+        if (/^[A-F0-9]{16}$/.test(ticket)) {
+          this.password = ticket;
+          history.replaceState(history.state, '', location.pathname);
+        }
+      });
+  }
   username = '';
   password = '';
   errorMessage = '';

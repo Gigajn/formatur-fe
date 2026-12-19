@@ -2,9 +2,9 @@
   <nav>
     <img
       class="brand"
-      src="imm.webp"
-      width="2103"
-      height="837"
+      src="musycab.svg"
+      width="1800"
+      height="900"
       alt="Musycab XXI IMM Djazman Al-Kindi"
     />
     <button [class.selected]="!team" (click)="load(false)">Pemilihan</button>
@@ -14,6 +14,8 @@
     <span class="profile"
       >{{ profile.name }}<small>{{ profile.role }}</small></span
     >
+    <button (click)="audit(log)">Riwayat</button
+    ><button (click)="secret.showModal()">Ubah sandi</button>
     <button (click)="logout()">Keluar ↗</button>
   </nav>
 </header>
@@ -113,15 +115,17 @@
     @for (p of visible; track p._id) {
       <article>
         <div class="title">
-          <em [class]="p.status">{{ labels[p.status] }}</em>
+          <em [class]="p.status">{{ statusLabel(p) }}</em>
           <h3>{{ p.name }}</h3>
           <span
-            >{{ p.startDate | date: 'dd/MM/yy HH:mm' }} –
-            {{ p.endDate | date: 'dd/MM/yy HH:mm' }}</span
+            >{{ p.startDate | date: 'dd/MM/yy HH:mm' : '+0700' }} –
+            {{ p.endDate | date: 'dd/MM/yy HH:mm' : '+0700' }} WIB</span
           >
           <span
             >{{ p.creator?.name || 'Admin nonaktif' }} ·
-            {{ p.candidates.length }} kandidat</span
+            {{ p.candidates.length }} dari
+            {{ p.candidateTotal || p.candidates.length }} calon ·
+            {{ p.requiredVotes }} pilihan</span
           >
         </div>
         <div class="participation">
@@ -133,7 +137,14 @@
           <span>{{ p.participants }} dari {{ p.registered }} pemilih</span>
         </div>
         <div class="actions">
+          <a [routerLink]="['/admin/report', p._id]">Monitor & laporan</a>
           @if (p.status === 'PENDING') {
+            <a
+              class="edit"
+              [routerLink]="['/admin/manage', p._id]"
+              [queryParams]="{ tab: 'pemilih' }"
+              >Kelola pemilih</a
+            >
             <button class="danger" (click)="remove(p)" [disabled]="busy">
               Hapus
             </button>
@@ -193,3 +204,40 @@
     }
   }
 </main>
+
+<dialog #log>
+  <button (click)="log.close()">Tutup</button>
+  <h2>200 aktivitas terakhir</h2>
+  @for (line of history; track $index) {
+    <article>
+      <b>{{ line.action }}</b> {{ line.election }} · {{ line.actor }} ·
+      {{ line.time | date: 'dd/MM/yy HH:mm' : '+0700' }} WIB
+    </article>
+  }
+</dialog>
+<dialog #secret (close)="current = password = passwordError = ''">
+  <form #pw="ngForm" (ngSubmit)="pw.valid && changePassword()">
+    <h2>Ubah kata sandi</h2>
+    <label
+      >Sandi lama<input
+        required
+        type="password"
+        name="old"
+        autocomplete="current-password"
+        [(ngModel)]="current" /></label
+    ><label
+      >Sandi baru (minimal 12 karakter)<input
+        type="password"
+        required
+        minlength="12"
+        name="new"
+        autocomplete="new-password"
+        [(ngModel)]="password"
+    /></label>
+    <p role="alert">{{ passwordError }}</p>
+    <button type="button" (click)="secret.close()">Batal</button
+    ><button class="primary" [disabled]="busy || pw.invalid">
+      Simpan dan keluar
+    </button>
+  </form>
+</dialog>

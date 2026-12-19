@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 
 export type Status = 'PENDING' | 'ONGOING' | 'COMPLETED';
 export interface Poll {
+  candidateTotal: number;
+  requiredVotes: number;
   _id: string;
   name: string;
   creator: { name: string } | null;

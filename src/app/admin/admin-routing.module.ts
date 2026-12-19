@@ -8,9 +8,28 @@ const routes: Routes = [
   {
     path: '',
     children: [
-      { path: '', component: AdminDashboardComponent, canActivate: [AuthGuard] }, // Default admin dashboard
-      { path: 'manage', component: ManageElectionsComponent, canActivate: [AuthGuard] },
-      { path: 'manage/:id', component: ManageElectionsComponent, canActivate: [AuthGuard] },
+      {
+        path: '',
+        component: AdminDashboardComponent,
+        canActivate: [AuthGuard],
+      }, // Default admin dashboard
+      {
+        path: 'manage',
+        component: ManageElectionsComponent,
+        canDeactivate: [(c: ManageElectionsComponent) => c.canLeave()],
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'manage/:id',
+        component: ManageElectionsComponent,
+        canDeactivate: [(c: ManageElectionsComponent) => c.canLeave()],
+        canActivate: [AuthGuard],
+      },
+      {
+        path: 'report/:id',
+        canActivate: [AuthGuard],
+        loadComponent: () => import('./report').then((m) => m.Report),
+      },
       // { path: 'manage', component: AdminDashboardComponent, canActivate: [AuthGuard] }, // Tambahkan rute lain jika perlu
     ],
   },
@@ -18,6 +37,6 @@ const routes: Routes = [
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class AdminRoutingModule { }
+export class AdminRoutingModule {}
