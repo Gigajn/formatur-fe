@@ -11,9 +11,6 @@ textarea {
 }
 textarea {
   display: block;
-  border: 1px solid #d9e1ea;
-  border-radius: 9px;
-  padding: 10px;
   margin-top: 6px;
 }
 fieldset {
@@ -21,7 +18,7 @@ fieldset {
   flex-wrap: wrap;
   gap: 14px;
   padding: 16px;
-  background: #fff6efad;
+  background: #fffbfa;
   border-radius: 12px;
 }
 aside:not(:empty) {
@@ -32,9 +29,6 @@ aside:not(:empty) {
   padding: 14px;
   z-index: 1;
   border-radius: 10px;
-}
-form h2:not(:first-child) {
-  margin-top: 26px;
 }
 .thumb {
   width: 100px;
@@ -50,15 +44,7 @@ select {
   max-width: 100%;
 }
 dialog {
-  margin: auto;
-  border-radius: 20px;
-  padding: 24px;
   max-width: min(92vw, 480px);
-  overflow-wrap: anywhere;
-}
-dialog::backdrop {
-  background: #31041488;
-  backdrop-filter: blur(6px);
 }
 dialog p,
 main > p {
@@ -74,9 +60,6 @@ dialog strong {
 }
 aside {
   scroll-margin: 100px;
-}
-label {
-  overflow-wrap: anywhere;
 }
 select {
   display: block;
@@ -136,7 +119,7 @@ summary {
   gap: 18px;
 }
 .blockform h2 {
-  margin: 9px 0 0;
+  margin: 4px 0 0;
   letter-spacing: -0.5px;
 }
 .blockform p,
@@ -149,27 +132,49 @@ summary {
   flex-basis: 100%;
 }
 .ribbon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-wrap: wrap;
   justify-content: space-between;
-  padding: 18px 22px;
-  border-radius: 16px;
+  padding: 22px 112px 22px 26px;
+  gap: 10px 20px;
+  background: #81132c;
   color: white;
-  background:
-    radial-gradient(circle at 85% 180%, #d66722, transparent 42%),
-    linear-gradient(110deg, #59071a, #a7162c);
+  border-radius: 16px;
+  font-variant-numeric: tabular-nums;
 }
-.ribbon small,
-.ribbon span {
-  color: #ffdda4;
+.ribbon::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 6px 6px 6px auto;
+  width: 80px;
+  background: url('/tugu-imm.png') center/auto 100% no-repeat;
+  filter: grayscale(1) sepia(0.55);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+}
+.ribbon small {
+  color: #ffdaaa;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  margin-bottom: 5px;
 }
 .ribbon strong {
-  font-size: clamp(18px, 3vw, 26px);
-  letter-spacing: -0.7px;
+  display: block;
+  font-size: clamp(19px, 3vw, 26px);
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 .ribbon span {
-  padding: 6px 12px;
-  border: 1px solid #fffa;
-  border-radius: 30px;
-  white-space: nowrap;
+  padding: 6px 13px;
+  border-radius: 9px;
+  color: #fff9f4;
+  font-weight: 600;
+  background: #ffffff18;
 }
 .dock {
   justify-content: space-between;
@@ -228,9 +233,6 @@ summary .done {
 .person[open] {
   border-color: #d9a39d;
 }
-fieldset {
-  background: #fffbfa;
-}
 .missing {
   padding: 12px 16px;
 }
@@ -260,7 +262,13 @@ input::file-selector-button {
     padding: 12px;
   }
   .ribbon {
-    padding: 12px;
+    padding: 18px 80px 18px 18px;
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 13px;
+  }
+  .ribbon::after {
+    right: 0;
   }
   .ribbon small {
     font-size: 9px;
@@ -298,9 +306,6 @@ input::file-selector-button {
 .voterbox form button {
   flex: 1 1 42%;
   min-height: 50px;
-}
-main .blockform h2 {
-  margin-top: 4px;
 }
 @media (max-width: 800px) {
   header nav {
