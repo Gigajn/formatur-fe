@@ -10,7 +10,7 @@ Angular 21, Node.js 24. Jalankan `npm ci` dan `npm start`. Mode pengembangan mem
 4. Dari dasbor pilih **Kelola pemilih**. Isi identitas dan nama. Komisariat pemilih boleh kosong. Pilih **Buat akun pemilih** untuk menyimpan atau unduh templat dan impor Excel (.xlsx, satu lembar, maksimal 2 MB dan 2.000 pemilih, tanpa rumus). Simpan identitas sebagai teks untuk menjaga angka nol di depan. Registrasi langsung tersimpan setelah konfirmasi. Ulangi untuk setiap pemilihan dengan identitas dan nama yang sama.
 5. Gunakan **Kode & QR** untuk memberikan akses secara pribadi. Peserta memindai QR lalu memasukkan identitas, atau mengetik identitas dan kode pribadi. Pencabutan pendaftaran mengakhiri sesi pemilih. Ekspor Excel tidak memuat kode.
 6. **Buka** mengunci draf. Peserta hanya dapat memilih selama jadwal aktif, mulai inklusif dan selesai eksklusif. Kirim suara satu kali setelah meninjau pilihan. Setelah waktu habis server menolak suara baru. **Tutup** memfinalkan hasil secara permanen.
-7. **Monitor & laporan** memperbarui data tiap 15 detik selama tab aktif. Proyektor hanya untuk ruang admin. Gunakan Excel atau cetak ke PDF setelah ditutup. Seri pada batas kursi ditandai untuk keputusan panitia.
+7. **Monitor & laporan** memperbarui data tiap 15 detik selama tab aktif. **Tampilan presentasi** menyembunyikan daftar pemilih. Gunakan hanya di ruang admin dan pilih **Kembali ke laporan** untuk melihat detail. Gunakan Excel atau cetak ke PDF setelah ditutup. Seri pada batas kursi ditandai untuk keputusan panitia.
 
 ## Rilis dan verifikasi
 
