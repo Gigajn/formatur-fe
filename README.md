@@ -19,3 +19,5 @@ Jalankan `npm run build` dan `npm audit --omit=dev`. Sajikan `dist/noirw/browser
 Logo transparan diekspor dari [Figma Logo Runcing](https://www.figma.com/design/ofh5aQoClRCbUR84Kvbm3v/HAFIZ?node-id=1783-871). Ikon tab menggunakan [Tugu IMM](https://www.figma.com/design/ofh5aQoClRCbUR84Kvbm3v/HAFIZ?node-id=486-5) dengan latar transparan. Font Plus Jakarta Sans disajikan secara lokal.
 
 Pilih **Edit sebagai draf** di Dashboard untuk menyalin pengaturan, calon dan pemilih dari pemilihan selesai. Sesuaikan jadwal sebelum membuka draf ulang. Hasil pemilihan asal tetap tersedia.
+
+Untuk menggunakan data yang sudah ada, buka **Kelola pemilih** di draf. Pilih **Daftar akun pemilih** untuk mencari akun atau **Ambil dari pemilihan lain** untuk menyalin daftar atau mengunduh Excel. Impor Excel dan penyalinan berulang melewati akun yang sudah terdaftar. Kode akun tetap sama dan tidak disertakan dalam Excel.

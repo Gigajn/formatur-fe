@@ -291,18 +291,159 @@
     </form>
     <div class="voterbox" [class.off]="tab !== 3">
       @if (id) {
+        <section class="library-entry" aria-labelledby="library-title">
+          <div>
+            <h2 id="library-title">Gunakan akun yang sudah ada</h2>
+            <p>
+              Pilih akun atau ambil satu daftar pemilih. Kode masuk tetap sama.
+            </p>
+          </div>
+          <div class="actions">
+            <button
+              type="button"
+              [disabled]="busy"
+              (click)="openVoterLibrary(library, 'accounts')"
+            >
+              Daftar akun pemilih
+            </button>
+            <button
+              type="button"
+              class="primary"
+              [disabled]="busy"
+              (click)="openVoterLibrary(library, 'sources')"
+            >
+              Ambil dari pemilihan lain
+            </button>
+          </div>
+        </section>
+        <dialog
+          #library
+          class="voter-library"
+          aria-labelledby="voter-library-title"
+        >
+          <h2 id="voter-library-title">
+            {{
+              libraryMode === 'accounts'
+                ? 'Daftar akun pemilih'
+                : 'Ambil dari pemilihan lain'
+            }}
+          </h2>
+          @if (error) {
+            <p role="alert">{{ error }}</p>
+          }
+          @if (notice) {
+            <p role="status">{{ notice }}</p>
+          }
+          @if (libraryMode === 'sources') {
+            <p>
+              Peserta yang belum terdaftar akan ditambahkan beserta
+              komisariatnya. Peserta yang sudah ada akan dilewati.
+            </p>
+            <label
+              >Pemilihan sumber
+              <select [(ngModel)]="sourceId" [disabled]="busy">
+                <option value="">Pilih pemilihan sumber</option>
+                @for (source of librarySources; track source._id) {
+                  <option [value]="source._id">
+                    {{ source.name }} · {{ source.registered }} pemilih
+                  </option>
+                }
+              </select>
+            </label>
+            @if (!busy && !librarySources.length && !error) {
+              <p>Belum ada daftar pemilih lain yang bisa digunakan.</p>
+            }
+            <div class="library-actions">
+              <button
+                type="button"
+                [disabled]="busy || !sourceId"
+                (click)="exportVoterSource()"
+              >
+                Ekspor daftar sumber
+              </button>
+              <button
+                type="button"
+                class="primary"
+                [disabled]="busy || !sourceId"
+                (click)="reuseVoterAccounts({ sourceId })"
+              >
+                Tambahkan daftar pemilih
+              </button>
+            </div>
+          } @else {
+            <form (ngSubmit)="searchVoterAccounts()" class="library-search">
+              <input
+                type="search"
+                aria-label="Cari akun pemilih"
+                placeholder="Cari nama atau username"
+                name="accountSearch"
+                maxlength="200"
+                [(ngModel)]="accountSearch"
+              />
+              <button type="submit" [disabled]="busy">Cari</button>
+            </form>
+            <ul class="account-list">
+              @for (account of libraryAccounts; track account._id) {
+                <li>
+                  <div>
+                    <strong>{{ account.name }}</strong
+                    ><span>{{ account.identityNumber }}</span>
+                  </div>
+                  @if (account.registered) {
+                    <small>Sudah terdaftar</small>
+                  } @else {
+                    <button
+                      type="button"
+                      [disabled]="busy"
+                      (click)="
+                        reuseVoterAccounts({ accountIds: [account._id] })
+                      "
+                      [attr.aria-label]="'Tambahkan ' + account.name"
+                    >
+                      Tambahkan
+                    </button>
+                  }
+                </li>
+              } @empty {
+                @if (!busy && !error) {
+                  <li>Belum ada akun yang cocok.</li>
+                }
+              }
+            </ul>
+            @if (accountOffset || hasMoreAccounts) {
+              <div class="library-actions">
+                <button
+                  type="button"
+                  [disabled]="busy || !accountOffset"
+                  (click)="changeAccountPage(accountOffset - 40)"
+                >
+                  Sebelumnya
+                </button>
+                <button
+                  type="button"
+                  [disabled]="busy || !hasMoreAccounts"
+                  (click)="changeAccountPage(accountOffset + 40)"
+                >
+                  Berikutnya
+                </button>
+              </div>
+            }
+          }
+          <button type="button" [disabled]="busy" (click)="library.close()">
+            Tutup
+          </button>
+        </dialog>
         <form #reg="ngForm" (ngSubmit)="reg.valid && register()">
           <div class="ribbon">
             <div>
-              <small>AKSES PESERTA</small><strong>Tambah pemilih</strong>
+              <small>AKSES PESERTA</small><strong>Buat akun baru</strong>
             </div>
             <span>{{ voters.length }} terdaftar</span>
           </div>
           <p class="wide">
             Buat username unik untuk setiap pemilih. Nama lengkap akan tampil di
-            daftar peserta. Jika orang yang sama ikut dua pemilihan, gunakan
-            username dan nama yang sudah terdaftar. Satu kode masuk berlaku
-            untuk semua pemilihan yang didaftarkan.
+            daftar peserta. Untuk peserta yang sudah punya akun, gunakan daftar
+            akun di atas.
           </p>
           <label
             >Username pemilih<input

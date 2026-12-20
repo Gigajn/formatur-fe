@@ -22,6 +22,19 @@ interface Voter {
   identityNumber: string;
 }
 
+interface ReusableAccount {
+  _id: string;
+  identityNumber: string;
+  name: string;
+  registered: boolean;
+}
+
+interface VoterSource {
+  _id: string;
+  name: string;
+  registered: number;
+}
+
 @Component({
   selector: 'app-manage-elections',
   standalone: true,
@@ -31,6 +44,7 @@ interface Voter {
     '../admin-dashboard/admin-dashboard.component.scss',
     './manage-elections.component.scss',
     './voter-credential.scss',
+    './voter-library.scss',
   ],
 })
 export class ManageElectionsComponent {
@@ -100,6 +114,97 @@ export class ManageElectionsComponent {
   };
   candidates: Candidate[] = [];
   voters: Voter[] = [];
+  libraryMode: 'accounts' | 'sources' = 'accounts';
+  libraryAccounts: ReusableAccount[] = [];
+  librarySources: VoterSource[] = [];
+  accountSearch = '';
+  private appliedAccountSearch = '';
+  accountOffset = 0;
+  hasMoreAccounts = false;
+  sourceId = '';
+
+  openVoterLibrary(dialog: HTMLDialogElement, mode: 'accounts' | 'sources') {
+    this.libraryMode = mode;
+    this.accountSearch = this.appliedAccountSearch = '';
+    this.accountOffset = 0;
+    this.sourceId = '';
+    this.libraryAccounts = [];
+    this.librarySources = [];
+    dialog.showModal();
+    this.run(async () => {
+      if (mode === 'sources') {
+        this.librarySources = await this.ops.call<VoterSource[]>(
+          '/elections/' + this.id + '/voter-sources',
+        );
+      } else {
+        await this.loadVoterAccounts(0);
+      }
+    });
+  }
+
+  private async loadVoterAccounts(offset: number) {
+    const params = new URLSearchParams({
+      q: this.appliedAccountSearch,
+      offset: String(offset),
+    });
+    const page = await this.ops.call<{
+      accounts: ReusableAccount[];
+      hasMore: boolean;
+    }>('/elections/' + this.id + '/voter-directory?' + params);
+    this.libraryAccounts = page.accounts;
+    this.hasMoreAccounts = page.hasMore;
+    this.accountOffset = offset;
+  }
+
+  searchVoterAccounts() {
+    this.run(async () => {
+      this.appliedAccountSearch = this.accountSearch.trim();
+      await this.loadVoterAccounts(0);
+    });
+  }
+
+  changeAccountPage(offset: number) {
+    this.run(() => this.loadVoterAccounts(offset));
+  }
+
+  reuseVoterAccounts(
+    selection: { sourceId: string } | { accountIds: string[] },
+  ) {
+    this.run(async () => {
+      const result = await this.ops.call<{ added: number; skipped: number }>(
+        '/elections/' + this.id + '/voters/reuse',
+        selection,
+      );
+      await this.refreshVoters();
+      if ('accountIds' in selection) {
+        this.libraryAccounts = this.libraryAccounts.map((account) =>
+          selection.accountIds.includes(account._id)
+            ? { ...account, registered: true }
+            : account,
+        );
+      }
+      this.notice =
+        result.added +
+        ' pemilih ditambahkan. ' +
+        result.skipped +
+        ' sudah terdaftar dan dilewati.';
+    });
+  }
+
+  exportVoterSource() {
+    if (!this.sourceId) return;
+    this.run(async () => {
+      const rows = await this.ops.call<
+        Pick<Voter, 'identityNumber' | 'name' | 'branch'>[]
+      >('/elections/' + this.sourceId + '/voter-roster');
+      const x = await import('../../excel');
+      await x.download(
+        'Daftar pemilih sumber',
+        x.pemilih,
+        rows.map((v) => [v.identityNumber, v.name, v.branch]),
+      );
+    });
+  }
   filterBranch = '';
   search = '';
   importType = '';
@@ -141,7 +246,9 @@ export class ManageElectionsComponent {
 
   private saved = '';
   private snapshot() {
-    return JSON.stringify([this.draft, this.candidates]);
+    // Komisariat terdaftar disimpan server saat pemilih ditambahkan.
+    const { branches: _registeredBranches, ...settings } = this.draft;
+    return JSON.stringify([settings, this.candidates]);
   }
   get dirty() {
     return this.ready && this.snapshot() !== this.saved;
@@ -278,14 +385,23 @@ export class ManageElectionsComponent {
   }
   async registerRows(rows: Voter[]) {
     if (!this.id) return;
-    await firstValueFrom(this.api.submitVoters(this.id, rows, this.token));
+    const { data } = await firstValueFrom(
+      this.api.submitVoters(this.id, rows, this.token),
+    );
+    await this.refreshVoters();
+    this.notice =
+      data.added +
+      ' pemilih ditambahkan. ' +
+      data.skipped +
+      ' sudah terdaftar dan dilewati.';
+    this.voter = { name: '', identityNumber: '', branch: '' };
+  }
+  private async refreshVoters() {
     const data = await this.ops.call('/elections/' + this.id);
     this.voters = data.election.voters;
     this.draft.branches = [
       ...new Set([...this.draft.branches, ...data.election.branches]),
     ];
-    this.notice = rows.length + ' pemilih terdaftar.';
-    this.voter = { name: '', identityNumber: '', branch: '' };
   }
   register() {
     this.run(() => this.registerRows([this.voter]));
@@ -293,7 +409,9 @@ export class ManageElectionsComponent {
   remove(v: Voter) {
     if (
       !confirm(
-        'Cabut pendaftaran ' + v.name + '? Kode pribadi akan dinonaktifkan.',
+        'Cabut pendaftaran ' +
+          v.name +
+          '? Akun tetap dapat dipakai untuk pemilihan lain.',
       )
     )
       return;
@@ -359,7 +477,7 @@ export class ManageElectionsComponent {
           ? this.candidates.map((c) =>
               (c.name.trim() + '|' + (c.branch || '').trim()).toUpperCase(),
             )
-          : this.voters.map((v) => v.identityNumber.trim().toUpperCase()),
+          : [],
       );
       for (const [first, second] of rows) {
         const key = (candidate ? first + '|' + second : first).toUpperCase();
