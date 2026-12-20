@@ -246,7 +246,9 @@ export class ManageElectionsComponent {
 
   private saved = '';
   private snapshot() {
-    return JSON.stringify([this.draft, this.candidates]);
+    // Komisariat terdaftar disimpan server saat pemilih ditambahkan.
+    const { branches: _registeredBranches, ...settings } = this.draft;
+    return JSON.stringify([settings, this.candidates]);
   }
   get dirty() {
     return this.ready && this.snapshot() !== this.saved;
