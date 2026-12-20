@@ -132,9 +132,10 @@
         <span>Surat suara masuk</span><b>{{ votes }}</b>
       </div>
       <div>
-        <span>Partisipasi keseluruhan</span
+        <span>Partisipasi pemilihan yang sudah dimulai</span
         ><b>{{ percent(votes, registered) }}%</b
-        ><progress [value]="votes" [max]="registered || 1"></progress>
+        ><small>{{ voterAccounts }} akun · {{ registered }} hak suara</small>
+        <progress [value]="votes" [max]="registered || 1"></progress>
       </div>
     </div>
     <section>

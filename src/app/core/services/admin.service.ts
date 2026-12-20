@@ -33,10 +33,13 @@ export class AdminDashboardService {
     return { headers: { Authorization: 'Bearer ' + this.auth.getAuthToken() } };
   }
   getElections() {
-    return this.http.get<{ data: { elections: Poll[] } }>(
-      this.api + '/elections',
-      this.options,
-    );
+    return this.http.get<{
+      data: {
+        elections: Poll[];
+        serverTime: string | null;
+        startedVoterAccounts: number;
+      };
+    }>(this.api + '/elections', this.options);
   }
   changeStatus(id: string, status: Status) {
     return this.http.patch(

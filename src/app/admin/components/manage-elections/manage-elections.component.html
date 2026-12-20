@@ -16,11 +16,17 @@
       <h1>{{ id ? draft.name : 'Buat pemilihan' }}</h1>
     </div>
   </section>
-  @if (busy || notice || error) {
+  @if (busy || notice || error || draftConflict) {
     <aside role="status">
       {{ busy ? 'Memproses…' : notice }}
       @if (error) {
         <p role="alert">{{ error }}</p>
+      }
+      @if (draftConflict) {
+        <p>Isian Anda masih tersedia. Tinjau sebelum memuat draf terbaru.</p>
+        <button type="button" [disabled]="busy" (click)="reloadDraft()">
+          Muat draf terbaru
+        </button>
       }
     </aside>
   }
@@ -498,7 +504,7 @@
           />
           <select aria-label="Filter komisariat" [(ngModel)]="filterBranch">
             <option value="">Semua komisariat</option>
-            @for (b of draft.branches; track b) {
+            @for (b of voterBranches; track b) {
               <option>{{ b }}</option>
             }</select
           >{{ filtered.length }} pemilih
@@ -510,6 +516,9 @@
                 >{{ v.identityNumber
                 }}{{ v.branch ? ' · ' + v.branch : '' }}</span
               >
+              @if (v.eligible === false) {
+                <span>Akun nonaktif</span>
+              }
             </div>
             @if (v.ticket) {
               <div class="voter-credential">

@@ -1,7 +1,7 @@
 export const calon = ['Nama', 'Komisariat', 'Visi', 'Misi'];
 export const pemilih = ['Username', 'Nama', 'Komisariat'];
 import writeExcel from 'write-excel-file/browser';
-import { unzipSync, strFromU8 } from 'fflate';
+import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 export async function download(
   title: string,
   columns: string[],
@@ -13,11 +13,55 @@ export async function download(
     backgroundColor: '#88152B',
     color: '#FFFFFF',
   }));
-  await writeExcel([header, ...rows], {
+  const voterSheet = columns[0] === pemilih[0];
+  const data = voterSheet
+    ? rows.map(([username, ...fields]) => [
+        { value: String(username), type: String, format: '@' },
+        ...fields,
+      ])
+    : rows;
+  // The blank styled cell gives Excel a text style for the entire username column.
+  const content =
+    voterSheet && !data.length
+      ? [header, [{ value: ' ', type: String, format: '@' }]]
+      : [header, ...data];
+  const workbook = writeExcel(content, {
     sheet: title.slice(0, 31),
     columns: columns.map(() => ({ width: 24 })),
-  }).toFile(title + '.xlsx');
+  });
+  const filename = title + '.xlsx';
+  if (!voterSheet || rows.length) {
+    await workbook.toFile(filename);
+    return;
+  }
+  await downloadVoterTemplate(await workbook.toArrayBuffer(), filename);
 }
+
+async function downloadVoterTemplate(buffer: ArrayBuffer, filename: string) {
+  const files = unzipSync(new Uint8Array(buffer));
+  const path = 'xl/worksheets/sheet1.xml';
+  const sheet = new DOMParser().parseFromString(
+    strFromU8(files[path]),
+    'application/xml',
+  );
+  const usernameColumn = sheet.querySelector('col[min="1"][max="1"]');
+  const textStyle = sheet.querySelector('c[r="A2"]')?.getAttribute('s');
+  if (!usernameColumn || !textStyle)
+    throw Error('Format templat pemilih tidak tersedia.');
+  usernameColumn.setAttribute('style', textStyle);
+  files[path] = strToU8(new XMLSerializer().serializeToString(sheet));
+  const url = URL.createObjectURL(
+    new Blob([zipSync(files)], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    }),
+  );
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 // The template contains one sheet with plain text and numbers. Ignore unrelated ZIP entries.
 export async function parse(file: File, candidate: boolean) {
   if (!file.name.toLowerCase().endsWith('.xlsx') || file.size > 2000000)
@@ -77,6 +121,10 @@ export async function parse(file: File, candidate: boolean) {
         !['s', 'n', 'inlineStr', 'str'].includes(type)
       )
         throw Error(invalid);
+      if (!candidate && i > 0 && col === 0 && type === 'n' && raw !== '')
+        throw Error(
+          'Username baris ' + row.getAttribute('r') + ' harus berformat Text.',
+        );
       const value =
         type === 's'
           ? shared[Number(raw)]

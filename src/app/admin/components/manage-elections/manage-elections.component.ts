@@ -7,6 +7,7 @@ import { ElectionService } from '../../../core/services/election.service';
 import { Operations, Portrait } from '../../../core/services/operations';
 
 interface Candidate {
+  _id?: string;
   name: string;
   vision?: string;
   mission?: string;
@@ -15,6 +16,7 @@ interface Candidate {
   photoId?: string;
 }
 interface Voter {
+  eligible?: boolean;
   _id?: string;
   branch: string;
   ticket?: string;
@@ -30,6 +32,7 @@ interface ReusableAccount {
 }
 
 interface VoterSource {
+  rosterVersion: string;
   _id: string;
   name: string;
   registered: number;
@@ -97,6 +100,8 @@ export class ManageElectionsComponent {
   get completeCount() {
     return this.candidates.filter((c) => !this.missing(c)).length;
   }
+  private draftVersion?: number;
+  draftConflict = false;
   draft = {
     kind: 'CHAIR',
     candidateTotal: 2,
@@ -133,13 +138,17 @@ export class ManageElectionsComponent {
     dialog.showModal();
     this.run(async () => {
       if (mode === 'sources') {
-        this.librarySources = await this.ops.call<VoterSource[]>(
-          '/elections/' + this.id + '/voter-sources',
-        );
+        await this.loadVoterSources();
       } else {
         await this.loadVoterAccounts(0);
       }
     });
+  }
+
+  private async loadVoterSources() {
+    this.librarySources = await this.ops.call<VoterSource[]>(
+      '/elections/' + this.id + '/voter-sources',
+    );
   }
 
   private async loadVoterAccounts(offset: number) {
@@ -171,10 +180,25 @@ export class ManageElectionsComponent {
     selection: { sourceId: string } | { accountIds: string[] },
   ) {
     this.run(async () => {
-      const result = await this.ops.call<{ added: number; skipped: number }>(
-        '/elections/' + this.id + '/voters/reuse',
-        selection,
-      );
+      const source =
+        'sourceId' in selection
+          ? this.librarySources.find((item) => item._id === selection.sourceId)
+          : undefined;
+      const body = source
+        ? { ...selection, expectedVersion: source.rosterVersion }
+        : selection;
+      const result = await this.ops
+        .call<{ added: number; skipped: number }>(
+          '/elections/' + this.id + '/voters/reuse',
+          body,
+        )
+        .catch(async (err) => {
+          if (source && err.error?.reason === 'STALE_ROSTER') {
+            this.sourceId = '';
+            await this.loadVoterSources();
+          }
+          throw err;
+        });
       await this.refreshVoters();
       if ('accountIds' in selection) {
         this.libraryAccounts = this.libraryAccounts.map((account) =>
@@ -192,11 +216,25 @@ export class ManageElectionsComponent {
   }
 
   exportVoterSource() {
-    if (!this.sourceId) return;
+    const source = this.librarySources.find(
+      (item) => item._id === this.sourceId,
+    );
+    if (!source) return;
     this.run(async () => {
-      const rows = await this.ops.call<
-        Pick<Voter, 'identityNumber' | 'name' | 'branch'>[]
-      >('/elections/' + this.sourceId + '/voter-roster');
+      const rows = await this.ops
+        .call<Pick<Voter, 'identityNumber' | 'name' | 'branch'>[]>(
+          '/elections/' +
+            source._id +
+            '/voter-roster?' +
+            new URLSearchParams({ expectedVersion: source.rosterVersion }),
+        )
+        .catch(async (err) => {
+          if (err.error?.reason === 'STALE_ROSTER') {
+            this.sourceId = '';
+            await this.loadVoterSources();
+          }
+          throw err;
+        });
       const x = await import('../../excel');
       await x.download(
         'Daftar pemilih sumber',
@@ -211,6 +249,14 @@ export class ManageElectionsComponent {
   preview: string[][] = [];
   qr = '';
   ticket?: Voter;
+  get voterBranches() {
+    return [
+      ...new Set(
+        this.voters.map((voter) => voter.branch.trim()).filter(Boolean),
+      ),
+    ].sort((a, b) => a.localeCompare(b, 'id'));
+  }
+
   get filtered() {
     return this.voters.filter(
       (v) =>
@@ -248,7 +294,8 @@ export class ManageElectionsComponent {
   private snapshot() {
     // Komisariat terdaftar disimpan server saat pemilih ditambahkan.
     const { branches: _registeredBranches, ...settings } = this.draft;
-    return JSON.stringify([settings, this.candidates]);
+    const candidates = this.candidates.map(({ _id, ...profile }) => profile);
+    return JSON.stringify([settings, candidates]);
   }
   get dirty() {
     return this.ready && this.snapshot() !== this.saved;
@@ -300,6 +347,7 @@ export class ManageElectionsComponent {
           startDate: this.localDate(startDate),
           endDate: this.localDate(endDate),
         };
+        this.draftVersion = row.version;
         this.candidates = row.candidates;
         this.voters = row.voters;
       } else {
@@ -307,8 +355,18 @@ export class ManageElectionsComponent {
         this.generate();
       }
       this.saved = this.snapshot();
+      this.draftConflict = false;
       this.ready = true;
     });
+  }
+
+  reloadDraft() {
+    if (
+      confirm(
+        'Muat draf terbaru? Isian lokal yang belum tersimpan akan dibuang.',
+      )
+    )
+      this.ngOnInit();
   }
 
   generate() {
@@ -326,15 +384,32 @@ export class ManageElectionsComponent {
       const data = {
         ...this.draft,
         candidates: this.candidates,
+        version: this.draftVersion,
         startDate: new Date(this.draft.startDate + '+07:00').toISOString(),
         endDate: new Date(this.draft.endDate + '+07:00').toISOString(),
       };
       if (data.startDate >= data.endDate)
         throw new Error('Waktu selesai harus setelah waktu mulai.');
       if (this.id) {
-        await firstValueFrom(
-          this.api.updateElection(this.id, data, this.token),
-        );
+        const submitted = [...this.candidates];
+        try {
+          const response = await firstValueFrom(
+            this.api.updateElection(this.id, data, this.token),
+          );
+          const election = response['data'].election;
+          this.draftVersion = election.version;
+          submitted.forEach((candidate, index) => {
+            candidate._id = election.candidates[index]._id;
+          });
+        } catch (err) {
+          if (
+            (err as { error?: { reason?: string } }).error?.reason ===
+            'STALE_DRAFT'
+          )
+            this.draftConflict = true;
+          throw err;
+        }
+        this.draftConflict = false;
         this.saved = snapshot;
         this.notice = 'Draf tersimpan.';
       } else {
@@ -388,23 +463,33 @@ export class ManageElectionsComponent {
     const { data } = await firstValueFrom(
       this.api.submitVoters(this.id, rows, this.token),
     );
-    await this.refreshVoters();
     this.notice =
       data.added +
       ' pemilih ditambahkan. ' +
       data.skipped +
       ' sudah terdaftar dan dilewati.';
-    this.voter = { name: '', identityNumber: '', branch: '' };
   }
+
   private async refreshVoters() {
     const data = await this.ops.call('/elections/' + this.id);
     this.voters = data.election.voters;
-    this.draft.branches = [
-      ...new Set([...this.draft.branches, ...data.election.branches]),
-    ];
+    if (this.filterBranch && !this.voterBranches.includes(this.filterBranch)) {
+      this.filterBranch = '';
+    }
   }
   register() {
-    this.run(() => this.registerRows([this.voter]));
+    this.run(async () => {
+      const submitted = { ...this.voter };
+      await this.registerRows([submitted]);
+      if (
+        this.voter.name === submitted.name &&
+        this.voter.identityNumber === submitted.identityNumber &&
+        this.voter.branch === submitted.branch
+      ) {
+        this.voter = { name: '', identityNumber: '', branch: '' };
+      }
+      await this.refreshVoters();
+    });
   }
   remove(v: Voter) {
     if (
@@ -422,6 +507,8 @@ export class ManageElectionsComponent {
         'DELETE',
       );
       this.voters = this.voters.filter((x) => x !== v);
+      if (this.filterBranch && !this.voterBranches.includes(this.filterBranch))
+        this.filterBranch = '';
     });
   }
   copyTicket(ticket: string) {
@@ -497,7 +584,7 @@ export class ManageElectionsComponent {
   applyImport(dialog: HTMLDialogElement) {
     dialog.close();
     this.run(async () => {
-      if (this.importType === 'pemilih')
+      if (this.importType === 'pemilih') {
         await this.registerRows(
           this.preview.map(([identityNumber, name, branch]) => ({
             identityNumber,
@@ -505,7 +592,9 @@ export class ManageElectionsComponent {
             branch,
           })),
         );
-      else {
+        this.preview = [];
+        await this.refreshVoters();
+      } else {
         if (this.candidates.length + this.preview.length > this.limit)
           throw Error(
             'Maksimal ' +
