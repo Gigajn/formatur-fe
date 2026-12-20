@@ -43,7 +43,6 @@ export class LoginComponent {
       this.auth.logout();
       this.auth.setAuthToken(data.token);
       this.auth.setUserRole(data.user.role);
-      if (data.user.role === 'USER') this.auth.setAccessCode(this.password);
       await this.router.navigate([
         data.user.role === 'USER' ? '/user' : '/admin',
       ]);

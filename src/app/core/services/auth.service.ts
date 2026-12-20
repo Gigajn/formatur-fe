@@ -11,7 +11,6 @@ export class AuthService {
   env = environment.apiBaseUrl;
   private apiUrl = this.env + '/auth'; // API Login
   private userRole: string | null = null; // Role sementara untuk frontend
-  private accessCode: string | null = null; // AccessCode sementara untuk frontend
 
   constructor(
     private http: HttpClient,
@@ -45,15 +44,6 @@ export class AuthService {
 
   getUserRole(): string | null {
     return this.userRole;
-  }
-
-  setAccessCode(accessCode: string): void {
-    sessionStorage.setItem('accessCode', accessCode);
-  }
-
-  getAccessCode(): string | null {
-    const accessCode = sessionStorage.getItem('accessCode');
-    return accessCode || null;
   }
 
   logout(): void {
