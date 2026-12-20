@@ -10,6 +10,7 @@ interface Candidate {
   branch: string;
 }
 interface Voter {
+  identityNumber: string;
   name: string;
   branch: string;
   hasVoted: boolean;

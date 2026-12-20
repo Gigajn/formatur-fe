@@ -116,9 +116,9 @@
             [(ngModel)]="draft.endDate"
         /></label>
         <p class="wide">
-          Klik Buka di Dashboard untuk mengunci draf. Peserta hanya dapat memilih
-          mulai waktu pembukaan hingga sebelum waktu selesai (WIB). Panitia
-          dapat menutup lebih awal.
+          Klik Buka di Dashboard untuk mengunci draf. Peserta hanya dapat
+          memilih mulai waktu pembukaan hingga sebelum waktu selesai (WIB).
+          Panitia dapat menutup lebih awal.
         </p>
         <label
           >Jumlah kursi<input
@@ -299,19 +299,23 @@
             <span>{{ voters.length }} terdaftar</span>
           </div>
           <p class="wide">
-            Gunakan identitas dan nama yang sama untuk kedua pemilihan. Kode
-            masuk berbeda untuk setiap pemilihan.
+            Buat username unik untuk setiap pemilih. Nama lengkap akan tampil di
+            daftar peserta. Jika orang yang sama ikut dua pemilihan, gunakan
+            username dan nama yang sudah terdaftar. Setiap pemilihan punya kode
+            masuk tersendiri.
           </p>
           <label
-            >Nomor identitas<input
+            >Username pemilih<input
               name="identity"
               maxlength="80"
-              placeholder="Nomor identitas peserta"
+              placeholder="Contoh: nadia.putri"
+              autocapitalize="none"
+              spellcheck="false"
               required
               [(ngModel)]="voter.identityNumber"
           /></label>
           <label
-            >Nama pemilih<input
+            >Nama lengkap<input
               name="voter"
               maxlength="200"
               placeholder="Nama lengkap"
@@ -343,12 +347,12 @@
             (change)="read(vf, false, review)"
           /><button type="button" (click)="export(false)">Ekspor Excel</button>
         </div>
-        <p>Bagikan kode dan QR hanya kepada pemilik akun.</p>
+        <p>Bagikan username dan kode masuk hanya kepada pemilik akun.</p>
         <div class="actions">
           <input
             type="search"
             aria-label="Cari pemilih"
-            placeholder="Cari nama atau identitas"
+            placeholder="Cari nama atau username"
             [(ngModel)]="search"
           />
           <select aria-label="Filter komisariat" [(ngModel)]="filterBranch">
@@ -366,9 +370,27 @@
                 }}{{ v.branch ? ' · ' + v.branch : '' }}</span
               >
             </div>
-            <button [disabled]="busy" (click)="showTicket(v, card)">
-              Kode & QR</button
-            ><button class="danger" [disabled]="busy" (click)="remove(v)">
+            @if (v.ticket) {
+              <div class="voter-credential">
+                <span>Kode masuk</span>
+                <code>{{ v.ticket }}</code>
+                <button
+                  type="button"
+                  (click)="copyTicket(v.ticket)"
+                  [attr.aria-label]="'Salin kode masuk untuk ' + v.name"
+                >
+                  Salin
+                </button>
+              </div>
+              <button
+                type="button"
+                [disabled]="busy"
+                (click)="showTicket(v, card)"
+              >
+                QR
+              </button>
+            }
+            <button class="danger" [disabled]="busy" (click)="remove(v)">
               Cabut
             </button>
           </article>
@@ -378,7 +400,9 @@
           <img [src]="qr" alt="Pindai untuk mengisi kode pribadi" /><strong>{{
             ticket?.ticket
           }}</strong>
-          <p>Masukkan nomor identitas Anda setelah memindai.</p>
+          <p>
+            Masukkan username {{ ticket?.identityNumber }} setelah memindai.
+          </p>
           <button (click)="card.close()">Tutup</button>
         </dialog>
         <section><a routerLink="/admin">Kembali ke Dashboard →</a></section>
