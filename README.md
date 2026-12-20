@@ -17,3 +17,5 @@ Angular 21, Node.js 24. Jalankan `npm ci` dan `npm start`. Mode pengembangan mem
 Jalankan `npm run build` dan `npm audit --omit=dev`. Sajikan `dist/noirw/browser` setelah API siap. Uji alur admin dan pemilih di lingkungan terpisah. Jangan gunakan data pemilihan nyata untuk uji coba.
 
 Logo transparan diekspor dari [Figma Logo Runcing](https://www.figma.com/design/ofh5aQoClRCbUR84Kvbm3v/HAFIZ?node-id=1783-871). Ikon tab menggunakan [Tugu IMM](https://www.figma.com/design/ofh5aQoClRCbUR84Kvbm3v/HAFIZ?node-id=486-5) dengan latar transparan. Font Plus Jakarta Sans disajikan secara lokal.
+
+Pilih **Edit sebagai draf** di Dashboard untuk menyalin pengaturan, calon dan pemilih dari pemilihan selesai. Sesuaikan jadwal sebelum membuka draf ulang. Hasil pemilihan asal tetap tersedia.
