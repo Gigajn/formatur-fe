@@ -96,11 +96,13 @@ export class ElectionService {
   deleteCandidate(
     electionId: string,
     candidateId: string,
+    version: number,
     authToken: string
   ): Observable<any> {
     return this.http.delete(
       `${this.apiUrl}/${electionId}/candidates/${candidateId}`,
       {
+        body: { version },
         headers: {
           Authorization: `Bearer ${authToken}`, // Kirim token JWT di header
         },

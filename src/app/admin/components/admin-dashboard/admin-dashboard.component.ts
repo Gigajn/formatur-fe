@@ -24,6 +24,9 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class AdminDashboardComponent {
   private ops = inject(Operations);
+  private serverTimeOffset = 0;
+  private statsTime = 0;
+  voterAccounts = 0;
   menuOpen = false;
 
   closeMenu(toggle: HTMLButtonElement) {
@@ -91,12 +94,17 @@ export class AdminDashboardComponent {
     this.busy = true;
     this.error = '';
     try {
+      const storageKey = 'election-revision:' + poll._id;
+      const requestKey =
+        sessionStorage.getItem(storageKey) ?? crypto.randomUUID();
+      sessionStorage.setItem(storageKey, requestKey);
       const { draftId } = await this.ops.call<{ draftId: string }>(
         '/elections/' + poll._id + '/revise',
-        {},
+        { requestKey },
         'POST',
       );
-      await this.router.navigate(['/admin/manage', draftId]);
+      if (await this.router.navigate(['/admin/manage', draftId]))
+        sessionStorage.removeItem(storageKey);
     } catch (err: any) {
       this.error = err.error?.message || 'Gagal membuat draf ulang.';
     } finally {
@@ -141,9 +149,10 @@ export class AdminDashboardComponent {
   }
   statusLabel(p: Poll) {
     if (p.status !== 'ONGOING') return this.labels[p.status];
-    return Date.now() < Date.parse(p.startDate)
+    const serverNow = Date.now() + this.serverTimeOffset;
+    return serverNow < Date.parse(p.startDate)
       ? 'Terjadwal'
-      : Date.now() >= Date.parse(p.endDate)
+      : serverNow >= Date.parse(p.endDate)
         ? 'Waktu habis · tutup rekap'
         : 'Berlangsung';
   }
@@ -152,10 +161,18 @@ export class AdminDashboardComponent {
       .length;
   }
   get votes() {
-    return this.polls.reduce((total, p) => total + p.participants, 0);
+    return this.startedPolls.reduce((total, p) => total + p.participants, 0);
+  }
+  private get startedPolls() {
+    return this.polls.filter(
+      (poll) =>
+        poll.status === 'COMPLETED' ||
+        (poll.status === 'ONGOING' &&
+          Date.parse(poll.startDate) <= this.statsTime),
+    );
   }
   get registered() {
-    return this.polls.reduce((total, p) => total + p.registered, 0);
+    return this.startedPolls.reduce((total, p) => total + p.registered, 0);
   }
   percent(count: number, total: number) {
     return total ? Math.round((count * 100) / total) : 0;
@@ -177,10 +194,16 @@ export class AdminDashboardComponent {
           await firstValueFrom(this.auth.getRoleFromBackend())
         ).data;
       if (team) this.admins = (await firstValueFrom(this.api.admins())).data;
-      else
-        this.polls = (
-          await firstValueFrom(this.api.getElections())
-        ).data.elections;
+      else {
+        const { data } = await firstValueFrom(this.api.getElections());
+        this.polls = data.elections;
+        this.voterAccounts = data.startedVoterAccounts;
+        const serverTime = Date.parse(data.serverTime ?? '');
+        if (Number.isFinite(serverTime)) {
+          this.statsTime = serverTime;
+          this.serverTimeOffset = serverTime - Date.now();
+        }
+      }
     } catch (err: any) {
       if (err.status === 401) this.logout();
       this.error = err.error?.message || 'Gagal memuat data. Coba lagi.';
