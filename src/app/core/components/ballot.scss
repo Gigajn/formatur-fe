@@ -232,3 +232,22 @@ article span {
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
+
+.voter-elections a,
+.panel a,
+.back-to-elections {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.voter-elections p {
+  margin-bottom: auto;
+  padding-bottom: 16px;
+}
+.back-to-elections {
+  background: #fffaf6;
+  color: var(--red);
+  margin-bottom: 18px;
+}

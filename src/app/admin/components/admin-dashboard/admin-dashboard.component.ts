@@ -74,6 +74,73 @@ export class AdminDashboardComponent {
   error = '';
   notice = '';
   expanded = '';
+  completedEdit = {
+    name: '',
+    description: '',
+    organization: '',
+    venue: '',
+    chair: '',
+  };
+  completedTarget?: Poll;
+  completedError = '';
+  confirmation = '';
+
+  async openCompletedEdit(poll: Poll, dialog: HTMLDialogElement) {
+    if (this.busy) return;
+    this.busy = true;
+    this.error = this.completedError = '';
+    try {
+      const { election } = await this.ops.call('/elections/' + poll._id);
+      const { name, description, organization, venue, chair } = election;
+      this.completedEdit = {
+        name,
+        description: description || '',
+        organization,
+        venue,
+        chair,
+      };
+      this.completedTarget = poll;
+      dialog.showModal();
+    } catch (err: any) {
+      this.error = err.error?.message || 'Gagal membuka informasi pemilihan.';
+    } finally {
+      this.busy = false;
+    }
+  }
+
+  openCompletedDelete(poll: Poll, dialog: HTMLDialogElement) {
+    this.completedTarget = poll;
+    this.completedError = this.confirmation = '';
+    dialog.showModal();
+  }
+
+  async applyCompleted(dialog: HTMLDialogElement, deleting: boolean) {
+    if (this.busy || !this.completedTarget) return;
+    const path = '/elections/' + this.completedTarget._id + '/completed';
+    this.busy = true;
+    this.completedError = '';
+    try {
+      if (deleting) {
+        await this.ops.call(
+          path,
+          { confirmation: this.confirmation },
+          'DELETE',
+        );
+      } else {
+        await this.ops.call(path, this.completedEdit, 'PATCH');
+      }
+      dialog.close();
+    } catch (err: any) {
+      this.completedError = err.error?.message || 'Perubahan gagal disimpan.';
+      return;
+    } finally {
+      this.busy = false;
+    }
+    await this.load();
+    this.notice = deleting
+      ? 'Pemilihan dihapus.'
+      : 'Informasi pemilihan diperbarui.';
+  }
 
   ngOnInit() {
     this.load();

@@ -7,13 +7,23 @@ const routes: Routes = [
   {
     path: '',
     children: [
-      { path: '', component: VotePageComponent, canActivate: [userAuthGuard] },
+      {
+        path: '',
+        component: VotePageComponent,
+        canActivate: [userAuthGuard],
+        pathMatch: 'full',
+      },
+      {
+        path: ':id',
+        component: VotePageComponent,
+        canActivate: [userAuthGuard],
+      },
     ],
   },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
-  exports: [RouterModule]
+  exports: [RouterModule],
 })
-export class UserRoutingModule { }
+export class UserRoutingModule {}

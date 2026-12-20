@@ -9,141 +9,177 @@
   </nav>
 </header>
 <main>
-  <small>SURAT SUARA</small>
-  <h1>{{ poll?.name || 'Pemilihan Formatur' }}</h1>
-  @if (poll) {
-    <p>{{ schedule(poll.startDate) }} – {{ schedule(poll.endDate) }} WIB</p>
-  }
-  @if (busy) {
-    <p role="status">Memproses…</p>
-  }
-  @if (error) {
-    <p role="alert">{{ error }}</p>
-    <button (click)="load()">Perbarui</button>
-  }
-  @if (poll?.hasVoted || poll?.status === 'COMPLETED') {
-    <article class="panel" role="status">
-      <h2>
-        {{
-          poll.hasVoted
-            ? 'Suara Anda sudah tercatat.'
-            : 'Pemilihan telah ditutup.'
-        }}
-      </h2>
-      <p>Silakan keluar sebelum menyerahkan perangkat ke peserta lain.</p>
-      <button class="primary" (click)="logout()">Selesai dan keluar</button>
-    </article>
-  }
-  @if (poll?.status === 'PENDING') {
-    <p>Pemilihan belum dimulai atau belum dibuka panitia.</p>
-    <button (click)="load()" [disabled]="busy">Periksa status</button>
-  }
-  @if (poll?.status === 'ONGOING' && !poll.hasVoted) {
-    <p>{{ poll.description }}</p>
-    <p>
-      Pilih tepat
-      <b>{{ poll.requiredVotes }} dari {{ poll.candidates.length }} calon</b>.
-      Periksa kembali pilihan Anda sebelum mengirim.
-    </p>
-    <div class="tools filter">
-      <input
-        type="search"
-        placeholder="Cari nama, nomor atau komisariat"
-        aria-label="Cari calon"
-        #search
-        (input)="query = search.value"
-      /><button
-        [attr.aria-pressed]="onlySelected"
-        (click)="onlySelected = !onlySelected"
-      >
-        {{
-          onlySelected
-            ? 'Tampilkan semua'
-            : 'Pilihan saya (' + selected.length + ')'
-        }}
-      </button>
-    </div>
-    @if (!visible.length) {
-      <p>
-        Tidak ada calon yang sesuai.
-        <button (click)="onlySelected = false; query = search.value = ''">
-          Tampilkan semua
-        </button>
-      </p>
-    }
-    <div class="grid-list">
-      @for (c of visible; track c._id; let i = $index) {
-        <article [class.chosen]="selected.includes(c._id)">
-          @if (c.photoId) {
-            <img
-              class="portrait"
-              [portraitId]="c.photoId"
-              [alt]="c.name"
-              loading="lazy"
-            />
-          } @else {
-            <div class="portrait" aria-hidden="true">{{ c.name[0] }}</div>
-          }
-          <small>KANDIDAT {{ c.number }}</small>
-          <h2>{{ c.name }}</h2>
-          <span>{{ c.branch }}</span>
-          <dl class="candidate-platform">
-            <div>
-              <dt>Visi</dt>
-              <dd>{{ c.vision || 'Belum tersedia' }}</dd>
-            </div>
-            <div>
-              <dt>Misi</dt>
-              <dd>{{ c.mission || 'Belum tersedia' }}</dd>
-            </div>
-          </dl>
-          <button
-            class="choice"
-            [attr.aria-pressed]="selected.includes(c._id)"
-            [disabled]="
-              busy ||
-              (selected.length === poll.requiredVotes &&
-                !selected.includes(c._id))
-            "
-            (click)="toggle(c._id)"
-          >
-            {{ selected.includes(c._id) ? 'Terpilih · Batalkan' : 'Pilih' }}
-            {{ c.name }}
-          </button>
-        </article>
-      }
-    </div>
-    <footer>
-      <div class="counter">
-        <strong aria-live="polite"
-          >{{ selected.length }} dari {{ poll.requiredVotes }} dipilih</strong
-        ><progress
-          [value]="selected.length"
-          [max]="poll.requiredVotes"
-        ></progress>
-      </div>
-      <button
-        class="primary"
-        [disabled]="busy || selected.length !== poll.requiredVotes"
-        (click)="review.showModal()"
-      >
-        Periksa pilihan
-      </button>
-    </footer>
-    <dialog #review aria-label="Konfirmasi suara">
-      <h2>Konfirmasi pilihan</h2>
-      @for (c of poll.candidates; track c._id) {
-        @if (selected.includes(c._id)) {
-          <p>{{ c.number }} · {{ c.name }} — {{ c.branch }}</p>
+  @if (!electionId) {
+    <h1>Pemilihan saya</h1>
+    @if (busy) {
+      <p role="status">Memuat daftar pemilihan…</p>
+    } @else if (error) {
+      <p role="alert">{{ error }}</p>
+      <button type="button" (click)="load()">Coba lagi</button>
+    } @else {
+      <div class="grid-list voter-elections">
+        @for (e of elections; track e._id) {
+          <article>
+            <small>{{
+              e.hasVoted
+                ? 'Suara tercatat'
+                : e.status === 'ONGOING'
+                  ? 'Sedang berlangsung'
+                  : e.status === 'COMPLETED'
+                    ? 'Selesai'
+                    : 'Belum dibuka'
+            }}</small>
+            <h2>{{ e.name }}</h2>
+            <p>{{ schedule(e.startDate) }} – {{ schedule(e.endDate) }} WIB</p>
+            <a class="primary" [routerLink]="['/user', e._id]">{{
+              e.status === 'ONGOING' && !e.hasVoted
+                ? 'Buka surat suara'
+                : 'Lihat status'
+            }}</a>
+          </article>
+        } @empty {
+          <p>Belum ada pemilihan yang didaftarkan untuk akun Anda.</p>
         }
-      }
-      <p>Suara yang sudah dikirim tidak dapat diubah.</p>
-      <div class="tools">
-        <button (click)="review.close()">Kembali</button
-        ><button class="primary" (click)="review.close(); send()">
-          Kirim suara
+      </div>
+    }
+  } @else {
+    <a class="back-to-elections" routerLink="/user">← Pemilihan saya</a>
+    <small>SURAT SUARA</small>
+    <h1>{{ poll?.name || 'Pemilihan Formatur' }}</h1>
+    @if (poll) {
+      <p>{{ schedule(poll.startDate) }} – {{ schedule(poll.endDate) }} WIB</p>
+    }
+    @if (busy) {
+      <p role="status">Memproses…</p>
+    }
+    @if (error) {
+      <p role="alert">{{ error }}</p>
+      <button (click)="load()">Perbarui</button>
+    }
+    @if (poll?.hasVoted || poll?.status === 'COMPLETED') {
+      <article class="panel" role="status">
+        <h2>
+          {{
+            poll.hasVoted
+              ? 'Suara Anda sudah tercatat.'
+              : 'Pemilihan telah ditutup.'
+          }}
+        </h2>
+        <p>Kembali ke daftar untuk melihat pemilihan lain yang terdaftar.</p>
+        <a class="primary" routerLink="/user">Kembali ke pemilihan saya</a>
+      </article>
+    }
+    @if (poll?.status === 'PENDING') {
+      <p>Pemilihan belum dimulai atau belum dibuka panitia.</p>
+      <button (click)="load()" [disabled]="busy">Periksa status</button>
+    }
+    @if (poll?.status === 'ONGOING' && !poll.hasVoted) {
+      <p>{{ poll.description }}</p>
+      <p>
+        Pilih tepat
+        <b>{{ poll.requiredVotes }} dari {{ poll.candidates.length }} calon</b>.
+        Periksa kembali pilihan Anda sebelum mengirim.
+      </p>
+      <div class="tools filter">
+        <input
+          type="search"
+          placeholder="Cari nama, nomor atau komisariat"
+          aria-label="Cari calon"
+          #search
+          (input)="query = search.value"
+        /><button
+          [attr.aria-pressed]="onlySelected"
+          (click)="onlySelected = !onlySelected"
+        >
+          {{
+            onlySelected
+              ? 'Tampilkan semua'
+              : 'Pilihan saya (' + selected.length + ')'
+          }}
         </button>
       </div>
-    </dialog>
+      @if (!visible.length) {
+        <p>
+          Tidak ada calon yang sesuai.
+          <button (click)="onlySelected = false; query = search.value = ''">
+            Tampilkan semua
+          </button>
+        </p>
+      }
+      <div class="grid-list">
+        @for (c of visible; track c._id; let i = $index) {
+          <article [class.chosen]="selected.includes(c._id)">
+            @if (c.photoId) {
+              <img
+                class="portrait"
+                [portraitId]="c.photoId"
+                [alt]="c.name"
+                loading="lazy"
+              />
+            } @else {
+              <div class="portrait" aria-hidden="true">{{ c.name[0] }}</div>
+            }
+            <small>KANDIDAT {{ c.number }}</small>
+            <h2>{{ c.name }}</h2>
+            <span>{{ c.branch }}</span>
+            <dl class="candidate-platform">
+              <div>
+                <dt>Visi</dt>
+                <dd>{{ c.vision || 'Belum tersedia' }}</dd>
+              </div>
+              <div>
+                <dt>Misi</dt>
+                <dd>{{ c.mission || 'Belum tersedia' }}</dd>
+              </div>
+            </dl>
+            <button
+              class="choice"
+              [attr.aria-pressed]="selected.includes(c._id)"
+              [disabled]="
+                busy ||
+                (selected.length === poll.requiredVotes &&
+                  !selected.includes(c._id))
+              "
+              (click)="toggle(c._id)"
+            >
+              {{ selected.includes(c._id) ? 'Terpilih · Batalkan' : 'Pilih' }}
+              {{ c.name }}
+            </button>
+          </article>
+        }
+      </div>
+      <footer>
+        <div class="counter">
+          <strong aria-live="polite"
+            >{{ selected.length }} dari {{ poll.requiredVotes }} dipilih</strong
+          ><progress
+            [value]="selected.length"
+            [max]="poll.requiredVotes"
+          ></progress>
+        </div>
+        <button
+          class="primary"
+          [disabled]="busy || selected.length !== poll.requiredVotes"
+          (click)="review.showModal()"
+        >
+          Periksa pilihan
+        </button>
+      </footer>
+      <dialog #review aria-label="Konfirmasi suara">
+        <h2>Konfirmasi pilihan</h2>
+        @for (c of poll.candidates; track c._id) {
+          @if (selected.includes(c._id)) {
+            <p>{{ c.number }} · {{ c.name }} — {{ c.branch }}</p>
+          }
+        }
+        <p>Suara yang sudah dikirim tidak dapat diubah.</p>
+        <div class="tools">
+          <button (click)="review.close()">Kembali</button
+          ><button class="primary" (click)="review.close(); send()">
+            Kirim suara
+          </button>
+        </div>
+      </dialog>
+    }
   }
 </main>
