@@ -1,5 +1,5 @@
 export const calon = ['Nama', 'Komisariat', 'Visi', 'Misi'];
-export const pemilih = ['Identitas', 'Nama', 'Komisariat'];
+export const pemilih = ['Username', 'Nama', 'Komisariat'];
 import writeExcel from 'write-excel-file/browser';
 import { unzipSync, strFromU8 } from 'fflate';
 export async function download(
@@ -90,7 +90,12 @@ export async function parse(file: File, candidate: boolean) {
       if (
         header.some(
           (v, j) =>
-            values[j] !== v && (candidate || j !== 2 || values[j] !== ''),
+            values[j] !== v &&
+            (candidate ||
+              !(
+                (j === 0 && values[j] === 'Identitas') ||
+                (j === 2 && values[j] === '')
+              )),
         )
       )
         throw Error('Judul kolom tidak sesuai templat.');

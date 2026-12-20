@@ -19,7 +19,6 @@ export class VotePageComponent {
   private vote = inject(VoteService);
   private router = inject(Router);
   poll: any;
-  detail: any;
   query = '';
   onlySelected = false;
   get visible() {
@@ -74,7 +73,6 @@ export class VotePageComponent {
               candidates: [],
               hasVoted: this.poll.hasVoted,
             };
-            this.detail = null;
             this.selected = [];
             document
               .querySelectorAll('dialog[open]')
@@ -114,7 +112,6 @@ export class VotePageComponent {
       this.ngOnDestroy();
       this.poll = { ...this.poll, hasVoted: true, candidates: [] };
       this.selected = [];
-      this.detail = null;
     } catch (err: any) {
       if (err.status === 409) await this.load();
       else

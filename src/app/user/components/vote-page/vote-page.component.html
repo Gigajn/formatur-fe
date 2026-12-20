@@ -87,6 +87,16 @@
           <small>KANDIDAT {{ c.number }}</small>
           <h2>{{ c.name }}</h2>
           <span>{{ c.branch }}</span>
+          <dl class="candidate-platform">
+            <div>
+              <dt>Visi</dt>
+              <dd>{{ c.vision || 'Belum tersedia' }}</dd>
+            </div>
+            <div>
+              <dt>Misi</dt>
+              <dd>{{ c.mission || 'Belum tersedia' }}</dd>
+            </div>
+          </dl>
           <button
             class="choice"
             [attr.aria-pressed]="selected.includes(c._id)"
@@ -99,9 +109,6 @@
           >
             {{ selected.includes(c._id) ? 'Terpilih · Batalkan' : 'Pilih' }}
             {{ c.name }}
-          </button>
-          <button (click)="detail = c; profile.showModal()">
-            Lihat profil
           </button>
         </article>
       }
@@ -137,24 +144,6 @@
           Kirim suara
         </button>
       </div>
-    </dialog>
-    <dialog #profile aria-label="Profil kandidat">
-      @if (detail) {
-        @if (detail.photoId) {
-          <img
-            class="portrait"
-            [portraitId]="detail.photoId"
-            [alt]="detail.name"
-          />
-        }
-        <h2>{{ detail.name }}</h2>
-        <p>{{ detail.branch }}</p>
-        <b>Visi</b>
-        <p>{{ detail.vision || 'Belum tersedia' }}</p>
-        <b>Misi</b>
-        <p>{{ detail.mission || 'Belum tersedia' }}</p>
-      }
-      <button (click)="profile.close()">Tutup</button>
     </dialog>
   }
 </main>

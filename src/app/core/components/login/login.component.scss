@@ -49,13 +49,15 @@ section {
   text-transform: uppercase;
 }
 h1 {
-  font-size: clamp(50px, 6.4vw, 95px);
-  line-height: 1.06;
+  font-size: clamp(40px, 5.2vw, 76px);
+  line-height: 1.08;
+  text-wrap: balance;
   font-weight: 800;
   letter-spacing: -0.065em;
   margin: 22px 0;
 }
 em {
+  display: block;
   color: #ffda99;
   font-style: normal;
 }
@@ -177,9 +179,6 @@ input::placeholder {
   .date,
   section p:not(.eyebrow) {
     display: none;
-  }
-  em {
-    margin-left: 0.22em;
   }
   .eyebrow {
     font-size: 11px;

@@ -30,6 +30,7 @@ interface Voter {
   styleUrls: [
     '../admin-dashboard/admin-dashboard.component.scss',
     './manage-elections.component.scss',
+    './voter-credential.scss',
   ],
 })
 export class ManageElectionsComponent {
@@ -305,6 +306,17 @@ export class ManageElectionsComponent {
       this.voters = this.voters.filter((x) => x !== v);
     });
   }
+  copyTicket(ticket: string) {
+    this.run(async () => {
+      try {
+        await navigator.clipboard.writeText(ticket);
+        this.notice = 'Kode masuk disalin.';
+      } catch {
+        this.error =
+          'Kode belum tersalin. Pilih kode di daftar untuk menyalinnya secara manual.';
+      }
+    });
+  }
   showTicket(v: Voter, dialog: HTMLDialogElement) {
     this.run(async () => {
       this.ticket = v;
@@ -355,7 +367,7 @@ export class ManageElectionsComponent {
           throw Error(
             candidate
               ? 'Nama dan komisariat calon ganda untuk ' + first
-              : 'Identitas pemilih ganda untuk ' + second,
+              : 'Username pemilih ganda untuk ' + second,
           );
         ids.add(key);
       }

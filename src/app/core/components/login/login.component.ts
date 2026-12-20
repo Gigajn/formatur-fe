@@ -50,7 +50,7 @@ export class LoginComponent {
     } catch (error: any) {
       this.errorMessage =
         error.status === 401
-          ? 'Identitas atau kode masuk tidak sesuai.'
+          ? 'Username atau kode masuk tidak sesuai.'
           : error.status === 429
             ? 'Terlalu banyak percobaan. Coba lagi nanti.'
             : 'Server tidak dapat dihubungi.';
