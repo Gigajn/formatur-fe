@@ -206,9 +206,9 @@
                 type="button"
                 class="edit"
                 [disabled]="busy"
-                (click)="openCompletedEdit(p, editFinished)"
+                (click)="reviseCompleted(p)"
               >
-                Edit informasi
+                Edit sebagai draf
               </button>
               <button
                 type="button"
@@ -302,68 +302,8 @@
   </form>
 </dialog>
 
-<dialog #editFinished aria-labelledby="edit-finished-title">
-  <form
-    #editForm="ngForm"
-    (ngSubmit)="editForm.valid && applyCompleted(editFinished, false)"
-  >
-    <h2 id="edit-finished-title">Edit informasi pemilihan selesai</h2>
-    <p>
-      Perbarui informasi untuk tampilan dan laporan. Surat suara dan hasil tetap
-      terkunci.
-    </p>
-    <label
-      >Nama pemilihan
-      <input
-        name="name"
-        maxlength="200"
-        required
-        [(ngModel)]="completedEdit.name"
-    /></label>
-    <label
-      >Organisasi
-      <input
-        name="organization"
-        maxlength="200"
-        required
-        [(ngModel)]="completedEdit.organization"
-    /></label>
-    <label
-      >Tempat musyawarah
-      <input name="venue" maxlength="200" [(ngModel)]="completedEdit.venue"
-    /></label>
-    <label
-      >Ketua panitia
-      <input name="chair" maxlength="200" [(ngModel)]="completedEdit.chair"
-    /></label>
-    <label class="full"
-      >Deskripsi
-      <textarea
-        name="description"
-        maxlength="3000"
-        rows="3"
-        [(ngModel)]="completedEdit.description"
-      ></textarea>
-    </label>
-    @if (completedError) {
-      <p class="full" role="alert">{{ completedError }}</p>
-    }
-    <div class="actions full">
-      <button type="button" [disabled]="busy" (click)="editFinished.close()">
-        Batal</button
-      ><button
-        type="submit"
-        class="primary"
-        [disabled]="editForm.invalid || busy"
-      >
-        Simpan informasi
-      </button>
-    </div>
-  </form>
-</dialog>
-
 <dialog #deleteFinished aria-labelledby="delete-finished-title">
-  <form (ngSubmit)="applyCompleted(deleteFinished, true)">
+  <form (ngSubmit)="deleteCompleted(deleteFinished)">
     <h2 id="delete-finished-title">Hapus pemilihan selesai</h2>
     <p>
       Hasil, calon, dan pendaftaran untuk pemilihan ini akan dihapus permanen.

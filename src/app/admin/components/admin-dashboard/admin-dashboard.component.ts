@@ -74,35 +74,31 @@ export class AdminDashboardComponent {
   error = '';
   notice = '';
   expanded = '';
-  completedEdit = {
-    name: '',
-    description: '',
-    organization: '',
-    venue: '',
-    chair: '',
-  };
   completedTarget?: Poll;
   completedError = '';
   confirmation = '';
 
-  async openCompletedEdit(poll: Poll, dialog: HTMLDialogElement) {
-    if (this.busy) return;
+  async reviseCompleted(poll: Poll) {
+    if (
+      this.busy ||
+      !confirm(
+        'Buat draf ulang dari “' +
+          poll.name +
+          '”? Calon dan pemilih ikut disalin. Hasil lama tetap tersimpan pada pemilihan asal.',
+      )
+    )
+      return;
     this.busy = true;
-    this.error = this.completedError = '';
+    this.error = '';
     try {
-      const { election } = await this.ops.call('/elections/' + poll._id);
-      const { name, description, organization, venue, chair } = election;
-      this.completedEdit = {
-        name,
-        description: description || '',
-        organization,
-        venue,
-        chair,
-      };
-      this.completedTarget = poll;
-      dialog.showModal();
+      const { draftId } = await this.ops.call<{ draftId: string }>(
+        '/elections/' + poll._id + '/revise',
+        {},
+        'POST',
+      );
+      await this.router.navigate(['/admin/manage', draftId]);
     } catch (err: any) {
-      this.error = err.error?.message || 'Gagal membuka informasi pemilihan.';
+      this.error = err.error?.message || 'Gagal membuat draf ulang.';
     } finally {
       this.busy = false;
     }
@@ -114,21 +110,13 @@ export class AdminDashboardComponent {
     dialog.showModal();
   }
 
-  async applyCompleted(dialog: HTMLDialogElement, deleting: boolean) {
+  async deleteCompleted(dialog: HTMLDialogElement) {
     if (this.busy || !this.completedTarget) return;
     const path = '/elections/' + this.completedTarget._id + '/completed';
     this.busy = true;
     this.completedError = '';
     try {
-      if (deleting) {
-        await this.ops.call(
-          path,
-          { confirmation: this.confirmation },
-          'DELETE',
-        );
-      } else {
-        await this.ops.call(path, this.completedEdit, 'PATCH');
-      }
+      await this.ops.call(path, { confirmation: this.confirmation }, 'DELETE');
       dialog.close();
     } catch (err: any) {
       this.completedError = err.error?.message || 'Perubahan gagal disimpan.';
@@ -137,9 +125,7 @@ export class AdminDashboardComponent {
       this.busy = false;
     }
     await this.load();
-    this.notice = deleting
-      ? 'Pemilihan dihapus.'
-      : 'Informasi pemilihan diperbarui.';
+    this.notice = 'Pemilihan dihapus.';
   }
 
   ngOnInit() {
