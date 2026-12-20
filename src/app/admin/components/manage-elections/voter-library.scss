@@ -1,0 +1,40 @@
+.library-entry {
+  padding: 18px;
+  border: 1px solid #ecd4d8;
+  border-radius: 14px;
+  background: #fff8f6;
+}
+dialog.voter-library {
+  width: min(92vw, 620px);
+  max-width: 620px;
+}
+.voter-library h2 {
+  margin-bottom: 12px;
+}
+.voter-library label {
+  display: block;
+}
+.library-actions,
+.library-search,
+.account-list li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 12px 0;
+}
+.library-search {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.library-search input {
+  flex: 1 1 150px;
+}
+.account-list li {
+  justify-content: space-between;
+  padding: 9px 0;
+  border-bottom: 1px solid #eddddd;
+  overflow-wrap: anywhere;
+}
