@@ -156,7 +156,7 @@
           Peserta wajib memilih tepat {{ draft.requiredVotes }} dari
           {{ limit }} calon. {{ completeCount }} profil lengkap.
           @if (draft.kind !== 'CUSTOM') {
-            Lengkapi foto, nama, asal komisariat, visi dan misi sebelum membuka
+            Lengkapi nama, asal komisariat, visi, dan misi sebelum membuka
             pemilihan.
           }
         </p>
@@ -184,8 +184,7 @@
           /><button type="button" (click)="export(true)">Ekspor Excel</button>
         </div>
         <p>
-          Nomor urut dibuat otomatis. Unggah foto setiap calon dengan
-          persetujuannya setelah impor.
+          Nomor urut dibuat otomatis. Jika tersedia, unggah foto dengan persetujuan calon.
         </p>
         @for (c of candidates; track c; let n = $index) {
           <details class="person">
@@ -202,7 +201,7 @@
             </summary>
             <fieldset>
               <label class="wide upload"
-                >Foto calon · JPG, PNG atau WebP hingga 5 MB<input
+                >Foto calon (opsional) · JPG, PNG atau WebP hingga 5 MB<input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   #photo
