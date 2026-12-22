@@ -66,7 +66,6 @@ export class ManageElectionsComponent {
   missing(c: Candidate) {
     const fields = [
       !c.name.trim() ? 'nama' : '',
-      !c.photoId ? 'foto' : '',
       !c.branch?.trim() ? 'komisariat' : '',
       !c.vision?.trim() ? 'visi' : '',
       !c.mission?.trim() ? 'misi' : '',
@@ -523,7 +522,7 @@ export class ManageElectionsComponent {
           });
         }
         this.notice =
-          'Calon ditambahkan ke formulir. Unggah foto lalu simpan draf.';
+          'Calon ditambahkan ke formulir. Simpan draf untuk menerapkan perubahan.';
       }
       this.preview = [];
     });
