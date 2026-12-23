@@ -7,7 +7,9 @@ import { Operations } from '../core/services/operations';
   standalone: true,
   imports: [FormsModule],
   template: `
-    <button type="button" (click)="dialog.showModal()">Ubah kata sandi</button>
+    <button type="button" class="password-trigger" (click)="dialog.showModal()">
+      Ubah kata sandi
+    </button>
     <dialog
       #dialog
       aria-label="Ubah kata sandi pemilih"
@@ -51,6 +53,23 @@ import { Operations } from '../core/services/operations';
   `,
   styles: [
     `
+      .password-trigger {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        min-height: 42px;
+        padding: 8px 12px;
+        border: 1px solid #d9e1ea;
+        border-radius: 9px;
+        background: white;
+        color: #451f2b;
+        font: inherit;
+        font-weight: 600;
+        line-height: 1.25;
+        text-align: center;
+      }
+      .password-trigger:hover { border-color: #9b203e; }
       dialog {
         width: min(26rem, calc(100% - 2rem));
         border: 1px solid #d7c5c8;
