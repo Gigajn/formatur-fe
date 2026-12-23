@@ -112,12 +112,14 @@ export class ElectionService {
   submitVoters(
     electionId: string,
     voters: any[],
-    authToken: string
+    authToken: string,
+    importing = false
   ): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/${electionId}/voters`,
       {
-        voters: voters,
+        voters,
+        import: importing,
       },
       {
         headers: {

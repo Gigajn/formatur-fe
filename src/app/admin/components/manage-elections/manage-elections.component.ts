@@ -404,10 +404,13 @@ export class ManageElectionsComponent {
   }
   register() {
     this.run(async () => {
-      await this.registerRows([{ ...this.voter, password: this.voterPassword }]);
+      await this.registerRows([
+        { ...this.voter, password: this.voterPassword },
+      ]);
       this.voter = { name: '', identityNumber: '', branch: '' };
       this.voterPassword = '';
-      this.notice = 'Akun dibuat. Bagikan kata sandi yang Anda atur kepada pemilih.';
+      this.notice =
+        'Akun dibuat. Bagikan kata sandi yang Anda atur kepada pemilih.';
       await this.refreshVoters();
     });
   }
@@ -419,7 +422,8 @@ export class ManageElectionsComponent {
   remove(v: Voter) {
     if (
       !confirm(
-        'Buang ' + v.name +
+        'Buang ' +
+          v.name +
           ' dari pemilihan ini? Akun tetap dapat dipakai untuk pemilihan lain.',
       )
     )
@@ -490,27 +494,62 @@ export class ManageElectionsComponent {
       dialog.showModal();
     });
   }
+  private async importVoters(preview: string[][]) {
+    if (!this.id) return;
+    const rows = preview.map(([identityNumber, name, branch, password]) => ({
+      identityNumber,
+      name,
+      branch,
+      ...(password ? { password } : {}),
+    }));
+    const batchSize = rows.some((row) => row.password) ? 10 : rows.length;
+    let processed = 0;
+    let added = 0;
+    let skipped = 0;
+    let passwordsUnchanged = 0;
+    while (processed < rows.length) {
+      const batch = rows.slice(processed, processed + batchSize);
+      try {
+        const { data } = await firstValueFrom(
+          this.api.submitVoters(this.id, batch, this.token, true),
+        );
+        processed += batch.length;
+        added += data.added;
+        skipped += data.skipped;
+        passwordsUnchanged += data.passwordsUnchanged ?? 0;
+      } catch (error) {
+        if (processed) await this.refreshVoters().catch(() => {});
+        const response = error as { error?: { message?: string } };
+        const message =
+          response.error?.message || 'Kelompok impor belum terkonfirmasi.';
+        throw Error(
+          `${processed} dari ${rows.length} pemilih diproses. ${message} Periksa data lalu impor ulang berkas yang sama.`,
+        );
+      }
+    }
+    this.notice = `${added} pemilih ditambahkan. ${skipped} sudah terdaftar dan dilewati.`;
+    if (passwordsUnchanged)
+      this.notice += ` Kata sandi ${passwordsUnchanged} akun lama tetap berlaku.`;
+    await this.refreshVoters();
+  }
+
   applyImport(dialog: HTMLDialogElement) {
+    const preview = this.preview;
+    const importingVoters = this.importType === 'pemilih';
+    this.preview = [];
     dialog.close();
     this.run(async () => {
-      if (this.importType === 'pemilih') {
-        await this.registerRows(
-          this.preview.map(([identityNumber, name, branch]) => ({
-            identityNumber,
-            name,
-            branch,
-          })),
-        );
-        await this.refreshVoters();
+      if (importingVoters) {
+        await this.importVoters(preview);
       } else {
-        if (this.candidates.length + this.preview.length > this.limit)
+        if (this.candidates.length + preview.length > this.limit)
           throw Error(
             'Maksimal ' +
               this.limit +
               ' calon. Ubah jumlah calon terlebih dahulu.',
           );
         let number = this.nextNumber();
-        for (const [name, branch, vision, mission] of this.preview) {
+        for (const [name, branch, vision, mission] of preview) {
           this.candidates.push({
             number: number++,
             name,
@@ -522,7 +561,6 @@ export class ManageElectionsComponent {
         this.notice =
           'Calon ditambahkan ke formulir. Simpan draf untuk menerapkan perubahan.';
       }
-      this.preview = [];
     });
   }
 }
