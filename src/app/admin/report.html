@@ -101,7 +101,7 @@
       </div>
       {{v.hasVoted?'Sudah memilih':'Belum memilih'}} @if(v.ticket&&!v.hasVoted){
       <div><span>Kode masuk</span><code>{{v.ticket}}</code></div>
-      <button (click)="show(v,card)">QR</button>}
+      }
       @if (v.canEditPassword && id) {
         <app-voter-password [electionId]="id" [voterId]="v._id"
           [voterName]="v.name" [username]="v.identityNumber" (changed)="passwordChanged(v)" />
@@ -110,11 +110,5 @@
     }
   </aside>
   }
-  <dialog #card (close)="ticket=undefined;qr=''">
-    <h2>{{ticket?.name}}</h2>
-    <img [src]="qr" alt="Kode akses pribadi" />
-    <p>{{ticket?.ticket}}</p>
-    <button (click)="card.close()">Tutup</button>
-  </dialog>
   }
 </main>

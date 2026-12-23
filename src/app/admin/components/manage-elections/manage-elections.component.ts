@@ -211,8 +211,6 @@ export class ManageElectionsComponent {
   search = '';
   importType = '';
   preview: string[][] = [];
-  qr = '';
-  ticket?: Voter;
   get filtered() {
     return this.voters.filter(
       (v) =>
@@ -421,9 +419,8 @@ export class ManageElectionsComponent {
   remove(v: Voter) {
     if (
       !confirm(
-        'Cabut pendaftaran ' +
-          v.name +
-          '? Akun tetap dapat dipakai untuk pemilihan lain.',
+        'Buang ' + v.name +
+          ' dari pemilihan ini? Akun tetap dapat dipakai untuk pemilihan lain.',
       )
     )
       return;
@@ -445,19 +442,6 @@ export class ManageElectionsComponent {
         this.error =
           'Kode belum tersalin. Pilih kode di daftar untuk menyalinnya secara manual.';
       }
-    });
-  }
-  showTicket(v: Voter, dialog: HTMLDialogElement) {
-    this.run(async () => {
-      this.ticket = v;
-      const QR = await import('qrcode');
-      this.qr = await QR.default.toDataURL(
-        location.origin + '/login#' + v.ticket,
-        {
-          width: 256,
-        },
-      );
-      dialog.showModal();
     });
   }
   export(candidate: boolean, template = false) {

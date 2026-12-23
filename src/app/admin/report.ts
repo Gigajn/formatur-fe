@@ -55,13 +55,11 @@ export class Report {
   passwordNotice = '';
   updated?: Date;
   query = '';
-  qr = '';
-  ticket?: Voter;
   timer?: number;
   ngOnInit() {
     this.refresh();
     this.timer = window.setInterval(() => {
-      if (!this.paused && !document.hidden && !this.ticket) this.refresh();
+      if (!this.paused && !document.hidden) this.refresh();
     }, 15000);
   }
   ngOnDestroy() {
@@ -119,20 +117,6 @@ export class Report {
     this.passwordNotice = 'Kata sandi pemilih berhasil diubah.';
   }
 
-  async show(v: Voter, d: HTMLDialogElement) {
-    this.ticket = v;
-    try {
-      this.qr = await (
-        await import('qrcode')
-      ).default.toDataURL(location.origin + '/login#' + v.ticket, {
-        width: 256,
-      });
-      d.showModal();
-    } catch {
-      this.ticket = undefined;
-      this.error = 'QR gagal dimuat.';
-    }
-  }
   async excel() {
     await (
       await import('./excel')
