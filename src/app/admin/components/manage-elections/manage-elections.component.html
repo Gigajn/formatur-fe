@@ -528,33 +528,16 @@
                   Salin
                 </button>
               </div>
-              <button
-                type="button"
-                [disabled]="busy"
-                (click)="showTicket(v, card)"
-              >
-                QR
-              </button>
             }
             @if (v.canEditPassword && v._id) {
               <app-voter-password [electionId]="id" [voterId]="v._id"
                 [voterName]="v.name" [username]="v.identityNumber" (changed)="passwordChanged(v)" />
             }
             <button class="danger" [disabled]="busy" (click)="remove(v)">
-              Cabut
+              Buang
             </button>
           </article>
         }
-        <dialog #card (close)="ticket = undefined; qr = ''">
-          <h2>{{ ticket?.name }}</h2>
-          <img [src]="qr" alt="Pindai untuk mengisi kode pribadi" /><strong>{{
-            ticket?.ticket
-          }}</strong>
-          <p>
-            Masukkan username {{ ticket?.identityNumber }} setelah memindai.
-          </p>
-          <button (click)="card.close()">Tutup</button>
-        </dialog>
         <section><a routerLink="/admin">Kembali ke Dashboard →</a></section>
       } @else {
         <p>Simpan draf untuk mulai mendaftarkan pemilih.</p>
