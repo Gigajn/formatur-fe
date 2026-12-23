@@ -508,36 +508,47 @@
             }</select
           >{{ filtered.length }} pemilih
         </div>
-        @for (v of filtered; track v._id) {
-          <article>
-            <div>
-              <b>{{ v.name }}</b><span
-                >{{ v.identityNumber
-                }}{{ v.branch ? ' · ' + v.branch : '' }}</span
-              >
-            </div>
-            @if (v.ticket) {
-              <div class="voter-credential">
-                <span>Kode masuk</span>
-                <code>{{ v.ticket }}</code>
-                <button
-                  type="button"
-                  (click)="copyTicket(v.ticket)"
-                  [attr.aria-label]="'Salin kode masuk untuk ' + v.name"
-                >
-                  Salin
+        <div class="voter-list">
+          @for (v of filtered; track v._id) {
+            <article class="voter-card">
+              <div class="voter-info">
+                <div class="voter-identity">
+                  <strong>{{ v.name }}</strong>
+                  <span>{{ v.identityNumber }}{{ v.branch ? ' · ' + v.branch : '' }}</span>
+                </div>
+                @if (v.ticket) {
+                  <div class="voter-credential">
+                    <span>Kode masuk</span>
+                    <div class="voter-code">
+                      <code>{{ v.ticket }}</code>
+                      <button
+                        type="button"
+                        (click)="copyTicket(v.ticket)"
+                        [attr.aria-label]="'Salin kode masuk untuk ' + v.name"
+                      >
+                        Salin
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+              <div class="voter-actions">
+                @if (v.canEditPassword && v._id) {
+                  <app-voter-password
+                    [electionId]="id"
+                    [voterId]="v._id"
+                    [voterName]="v.name"
+                    [username]="v.identityNumber"
+                    (changed)="passwordChanged(v)"
+                  />
+                }
+                <button type="button" class="danger" [disabled]="busy" (click)="remove(v)">
+                  Buang
                 </button>
               </div>
-            }
-            @if (v.canEditPassword && v._id) {
-              <app-voter-password [electionId]="id" [voterId]="v._id"
-                [voterName]="v.name" [username]="v.identityNumber" (changed)="passwordChanged(v)" />
-            }
-            <button class="danger" [disabled]="busy" (click)="remove(v)">
-              Buang
-            </button>
-          </article>
-        }
+            </article>
+          }
+        </div>
         <section><a routerLink="/admin">Kembali ke Dashboard →</a></section>
       } @else {
         <p>Simpan draf untuk mulai mendaftarkan pemilih.</p>
