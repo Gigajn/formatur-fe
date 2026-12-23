@@ -1,6 +1,7 @@
 import { Operations, Portrait } from '../../../core/services/operations';
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 import { VoteService } from '../../../core/services/vote.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -24,9 +25,18 @@ interface VoterElection {
 export class VotePageComponent {
   private auth = inject(AuthService);
   private api = inject(Operations);
-  readonly electionId = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private requestVersion = 0;
+  electionId: string | null = this.route.snapshot.paramMap.get('id');
   elections: VoterElection[] = [];
   private destroyed = false;
+  get remainingElections() {
+    return this.elections.filter(
+      (e) =>
+        e._id !== this.electionId && !e.hasVoted && e.status !== 'COMPLETED',
+    );
+  }
   private vote = inject(VoteService);
   private router = inject(Router);
   poll: any;
@@ -59,19 +69,46 @@ export class VotePageComponent {
     window.clearTimeout(this.timer);
   }
   ngOnInit() {
-    this.load();
+    this.route.paramMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((params) => {
+        this.electionId = params.get('id');
+        window.clearTimeout(this.timer);
+        this.poll = undefined;
+        this.elections = [];
+        this.selected = [];
+        this.query = '';
+        this.onlySelected = false;
+        void this.load();
+      });
   }
+
+  private isCurrent(version: number) {
+    return !this.destroyed && this.requestVersion === version;
+  }
+
+  private async loadRemaining(version: number) {
+    try {
+      const elections = await this.api.call<VoterElection[]>('/elections/mine');
+      if (this.isCurrent(version)) this.elections = elections;
+    } catch {
+      // Keep the receipt and the link back to the list available.
+    }
+  }
+
   async load() {
+    const version = ++this.requestVersion;
     this.busy = true;
     this.error = '';
     try {
       if (!this.electionId) {
-        this.elections =
+        const elections =
           await this.api.call<VoterElection[]>('/elections/mine');
+        if (this.isCurrent(version)) this.elections = elections;
         return;
       }
       const data = await this.api.call('/elections/mine/' + this.electionId);
-      if (this.destroyed) return;
+      if (!this.isCurrent(version)) return;
       this.poll = data;
       window.clearTimeout(this.timer);
       if (
@@ -91,6 +128,7 @@ export class VotePageComponent {
             document
               .querySelectorAll('dialog[open]')
               .forEach((d) => (d as HTMLDialogElement).close());
+            void this.loadRemaining(version);
           },
           Math.min(
             2147483647,
@@ -98,15 +136,19 @@ export class VotePageComponent {
           ),
         );
       }
-      if (data.hasVoted || data.status === 'COMPLETED') this.selected = [];
+      if (data.hasVoted || data.status === 'COMPLETED') {
+        this.selected = [];
+        void this.loadRemaining(version);
+      }
     } catch (err: any) {
+      if (!this.isCurrent(version)) return;
       if (err.status === 401) return this.logout();
       this.error =
         err.status === 403
           ? 'Akun Anda tidak terdaftar pada pemilihan ini.'
           : 'Gagal memuat pemilihan. Coba lagi atau masuk kembali.';
     } finally {
-      this.busy = false;
+      if (this.isCurrent(version)) this.busy = false;
     }
   }
   toggle(id: string) {
@@ -117,6 +159,7 @@ export class VotePageComponent {
   }
   async send() {
     if (this.busy || this.selected.length !== this.poll.requiredVotes) return;
+    const version = this.requestVersion;
     this.busy = true;
     this.error = '';
     try {
@@ -127,16 +170,19 @@ export class VotePageComponent {
           this.auth.getAuthToken(),
         ),
       );
+      if (!this.isCurrent(version)) return;
       window.clearTimeout(this.timer);
       this.poll = { ...this.poll, hasVoted: true, candidates: [] };
       this.selected = [];
+      void this.loadRemaining(version);
     } catch (err: any) {
+      if (!this.isCurrent(version)) return;
       if (err.status === 409) await this.load();
       else
         this.error =
           'Pengiriman belum terkonfirmasi. Perbarui halaman untuk memeriksa status suara.';
     } finally {
-      this.busy = false;
+      if (this.isCurrent(version)) this.busy = false;
     }
   }
   logout() {

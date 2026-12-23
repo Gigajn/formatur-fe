@@ -1,11 +1,14 @@
 <header>
   <nav>
-    <img
-      src="musycab.svg"
-      width="1800"
-      height="900"
-      alt="Musycab XXI IMM Djazman Al-Kindi"
-    /><button (click)="logout()">Keluar</button>
+    <div class="ballot-brand">
+      <img
+        src="musycab.svg"
+        width="1800"
+        height="900"
+        alt="Musycab XXI IMM Djazman Al-Kindi"
+      />
+    </div>
+    <button (click)="logout()">Keluar</button>
   </nav>
 </header>
 <main>
@@ -65,8 +68,23 @@
               : 'Pemilihan telah ditutup.'
           }}
         </h2>
-        <p>Kembali ke daftar untuk melihat pemilihan lain yang terdaftar.</p>
-        <a class="primary" routerLink="/user">Kembali ke pemilihan saya</a>
+        @if (remainingElections.length) {
+          <ul class="next-elections" aria-label="Pemilihan yang belum diikuti">
+            @for (e of remainingElections; track e._id) {
+              <li>
+                <a class="primary" [routerLink]="['/user', e._id]">{{
+                  e.name
+                }}</a>
+                @if (e.status === 'PENDING') {
+                  <span>Belum dibuka</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+        <a class="back-to-elections receipt-back" routerLink="/user"
+          >Kembali ke daftar pemilihan</a
+        >
       </article>
     }
     @if (poll?.status === 'PENDING') {

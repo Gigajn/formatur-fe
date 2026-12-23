@@ -3,6 +3,8 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Operations } from '../core/services/operations';
+import { VoterPasswordComponent } from './voter-password.component';
+
 interface Candidate {
   number: number;
   name: string;
@@ -10,11 +12,13 @@ interface Candidate {
   branch: string;
 }
 interface Voter {
+  _id: string;
+  canEditPassword?: boolean;
   identityNumber: string;
   name: string;
   branch: string;
   hasVoted: boolean;
-  ticket: string;
+  ticket: string | null;
 }
 interface Election {
   name: string;
@@ -32,7 +36,7 @@ interface Election {
 }
 @Component({
   standalone: true,
-  imports: [RouterLink, FormsModule, DatePipe],
+  imports: [RouterLink, FormsModule, DatePipe, VoterPasswordComponent],
   styleUrls: [
     './components/admin-dashboard/admin-dashboard.component.scss',
     './report.scss',
@@ -41,13 +45,14 @@ interface Election {
 })
 export class Report {
   private ops = inject(Operations);
-  private id = inject(ActivatedRoute).snapshot.paramMap.get('id');
+  readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   poll?: Election;
   rows: (Candidate & { rank: number; label: string })[] = [];
   busy = false;
   paused = false;
   stage = false;
   error = '';
+  passwordNotice = '';
   updated?: Date;
   query = '';
   qr = '';
@@ -109,6 +114,11 @@ export class Report {
       ) ?? []
     );
   }
+  passwordChanged(voter: Voter) {
+    voter.ticket = null;
+    this.passwordNotice = 'Kata sandi pemilih berhasil diubah.';
+  }
+
   async show(v: Voter, d: HTMLDialogElement) {
     this.ticket = v;
     try {

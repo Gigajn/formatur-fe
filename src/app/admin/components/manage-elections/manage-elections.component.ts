@@ -6,6 +6,8 @@ import { AuthService } from '../../../core/services/auth.service';
 import { ElectionService } from '../../../core/services/election.service';
 import { Operations, Portrait } from '../../../core/services/operations';
 
+import { VoterPasswordComponent } from '../../voter-password.component';
+
 interface Candidate {
   name: string;
   vision?: string;
@@ -17,7 +19,8 @@ interface Candidate {
 interface Voter {
   _id?: string;
   branch: string;
-  ticket?: string;
+  ticket?: string | null;
+  canEditPassword?: boolean;
   name: string;
   identityNumber: string;
 }
@@ -38,7 +41,7 @@ interface VoterSource {
 @Component({
   selector: 'app-manage-elections',
   standalone: true,
-  imports: [FormsModule, RouterLink, Portrait],
+  imports: [FormsModule, RouterLink, Portrait, VoterPasswordComponent],
   templateUrl: './manage-elections.component.html',
   styleUrls: [
     '../admin-dashboard/admin-dashboard.component.scss',
@@ -220,6 +223,7 @@ export class ManageElectionsComponent {
     );
   }
   voter = { name: '', identityNumber: '', branch: '' };
+  voterPassword = '';
   busy = false;
   ready = false;
   notice = '';
@@ -382,18 +386,16 @@ export class ManageElectionsComponent {
       this.notice = 'Foto siap. Simpan draf untuk menerapkan perubahan.';
     });
   }
-  async registerRows(rows: Voter[]) {
+  async registerRows(rows: (Voter & { password?: string })[]) {
     if (!this.id) return;
     const { data } = await firstValueFrom(
       this.api.submitVoters(this.id, rows, this.token),
     );
-    await this.refreshVoters();
     this.notice =
       data.added +
       ' pemilih ditambahkan. ' +
       data.skipped +
       ' sudah terdaftar dan dilewati.';
-    this.voter = { name: '', identityNumber: '', branch: '' };
   }
   private async refreshVoters() {
     const data = await this.ops.call('/elections/' + this.id);
@@ -403,8 +405,19 @@ export class ManageElectionsComponent {
     ];
   }
   register() {
-    this.run(() => this.registerRows([this.voter]));
+    this.run(async () => {
+      await this.registerRows([{ ...this.voter, password: this.voterPassword }]);
+      this.voter = { name: '', identityNumber: '', branch: '' };
+      this.voterPassword = '';
+      this.notice = 'Akun dibuat. Bagikan kata sandi yang Anda atur kepada pemilih.';
+      await this.refreshVoters();
+    });
   }
+  passwordChanged(voter: Voter) {
+    voter.ticket = null;
+    this.notice = 'Kata sandi pemilih berhasil diubah.';
+  }
+
   remove(v: Voter) {
     if (
       !confirm(
@@ -496,7 +509,7 @@ export class ManageElectionsComponent {
   applyImport(dialog: HTMLDialogElement) {
     dialog.close();
     this.run(async () => {
-      if (this.importType === 'pemilih')
+      if (this.importType === 'pemilih') {
         await this.registerRows(
           this.preview.map(([identityNumber, name, branch]) => ({
             identityNumber,
@@ -504,7 +517,8 @@ export class ManageElectionsComponent {
             branch,
           })),
         );
-      else {
+        await this.refreshVoters();
+      } else {
         if (this.candidates.length + this.preview.length > this.limit)
           throw Error(
             'Maksimal ' +
