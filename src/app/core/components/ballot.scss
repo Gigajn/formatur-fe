@@ -22,9 +22,27 @@ footer,
   justify-content: space-between;
   flex-wrap: wrap;
 }
-nav img {
-  width: 158px;
+.ballot-brand {
+  background: linear-gradient(#fff9f4, #fff9f4);
+  color-scheme: only light;
+  min-width: 0;
   border-radius: 12px;
+  padding: 4px 10px;
+}
+.ballot-brand img {
+  display: block;
+  width: clamp(124px, 40vw, 174px);
+  max-width: 100%;
+  height: auto;
+}
+nav > button {
+  flex-shrink: 0;
+}
+@media (max-width: 550px) {
+  nav {
+    flex-wrap: nowrap;
+    padding-block: 10px;
+  }
 }
 main {
   padding-block: 36px 90px;
@@ -250,4 +268,23 @@ article span {
   background: #fffaf6;
   color: var(--red);
   margin-bottom: 18px;
+}
+
+.next-elections {
+  display: grid;
+  gap: 10px;
+  max-width: 360px;
+  margin: 16px auto;
+  padding: 0;
+  list-style: none;
+}
+.next-elections li {
+  display: grid;
+  gap: 5px;
+}
+.next-elections a {
+  justify-content: center;
+}
+.receipt-back {
+  margin: 0;
 }

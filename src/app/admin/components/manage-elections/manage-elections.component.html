@@ -462,6 +462,12 @@
               required
               [(ngModel)]="voter.name"
           /></label>
+          <label>
+            Kata sandi pemilih
+            <input name="voterPassword" type="password" autocomplete="new-password"
+              minlength="8" maxlength="72" required placeholder="Minimal 8 karakter"
+              [(ngModel)]="voterPassword" [readonly]="busy" />
+          </label>
           <label
             >Komisariat (opsional)<input
               maxlength="200"
@@ -487,7 +493,7 @@
             (change)="read(vf, false, review)"
           /><button type="button" (click)="export(false)">Ekspor Excel</button>
         </div>
-        <p>Bagikan username dan kode masuk hanya kepada pemilik akun.</p>
+        <p>Bagikan username dan kata sandi atau kode masuk hanya kepada pemilik akun.</p>
         <div class="actions">
           <input
             type="search"
@@ -529,6 +535,10 @@
               >
                 QR
               </button>
+            }
+            @if (v.canEditPassword && v._id) {
+              <app-voter-password [electionId]="id" [voterId]="v._id"
+                [voterName]="v.name" [username]="v.identityNumber" (changed)="passwordChanged(v)" />
             }
             <button class="danger" [disabled]="busy" (click)="remove(v)">
               Cabut

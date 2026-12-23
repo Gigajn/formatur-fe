@@ -92,7 +92,8 @@
         [(ngModel)]="query"
       />
     </section>
-    @for(v of matches;track $index){
+    @if (passwordNotice) { <p role="status">{{ passwordNotice }}</p> }
+    @for(v of matches;track v._id){
     <article>
       <div>
         <strong>{{v.name}}</strong
@@ -101,6 +102,10 @@
       {{v.hasVoted?'Sudah memilih':'Belum memilih'}} @if(v.ticket&&!v.hasVoted){
       <div><span>Kode masuk</span><code>{{v.ticket}}</code></div>
       <button (click)="show(v,card)">QR</button>}
+      @if (v.canEditPassword && id) {
+        <app-voter-password [electionId]="id" [voterId]="v._id"
+          [voterName]="v.name" [username]="v.identityNumber" (changed)="passwordChanged(v)" />
+      }
     </article>
     }
   </aside>
